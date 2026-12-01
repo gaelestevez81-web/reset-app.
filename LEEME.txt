@@ -1,4 +1,4 @@
-RESET v12 — cómo subirla a GitHub
+RESET v13 — cómo subirla a GitHub
 ================================
 1. Sube TODOS los archivos de este zip (13 archivos), sueltos en la raíz, sin carpetas.
    Si ya existen, GitHub los reemplaza (no hace falta borrar nada):
@@ -11,6 +11,12 @@ VIDEOS + MASTER (no van en GitHub)
 - Usa el zip nuevo "Exercises_Videos_Master.zip": son tus mismos 286 videos + el programa Master dentro.
 - En la app: Health → Workout Planner → My Plan → "Import videos (.zip)".
 - Se importan los videos y el Master queda cargado solo. Todo se guarda solo en tu teléfono.
+
+NOVEDADES v13
+- Meal Planner: pestañas Plan · Recipes · Dieta · Shopping.
+- Dieta: 55 recetas (20 Lunch, 15 Snack, 20 Dinner) solo con tus alimentos, para 1 persona.
+- Plan: cada día tiene Lunch · Snack · Dinner con menú desplegable (D = Dieta, R = recetas RESET).
+- Botón "Add this week to Shopping": suma las cantidades de todas las comidas de la semana.
 
 NOVEDADES v12
 - Personalized (G): 5 días · Lun Upper · Mar Stretch & Recovery · Mié Lower + Back care · Jue Full Compound · Vie Full Body + Arms.

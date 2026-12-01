@@ -1893,7 +1893,7 @@ const HEALTH_MODS = {
   workout: ['Workout Planner', () => I.dumbbell, t => { const p = planToday(t); return !p ? 'Choose your plan' : p.rest ? 'Rest day today' : (sessionDone(t) ? '✓ ' : 'Today: ') + p.session.title; }],
   mobility: ['Mobility & Flexibility', () => I.stretch, t => `Today: ${MOBILITY[dayNum(t) % MOBILITY.length].name}`],
   nutrition: ['Nutrition', () => I.apple, t => { const k = sum(foodItems(t).map(f => +f.kcal || 0)); return k ? `${k} kcal today` : 'Food diary'; }],
-  meals: ['Meal Planner & Recipes', () => I.mealcal, () => '200 recipes · plan · shopping'],
+  meals: ['Meal Planner & Recipes', () => I.mealcal, () => '255 recipes · Dieta · plan · shopping'],
   sleep: ['Sleep', () => I.bed, t => S.sleep[t] ? hours(S.sleep[t].hours) + ' last night' : 'Log last night'],
   fasting: ['Fasting', () => I.timer, () => { const f = activeFast(); return f ? `<span class="js-fast-elapsed">${hms(fastHours(f))}</span>` : `Plan ${S.profile.fastPlan || '16:8'}`; }],
   wellness: ['Wellness', () => I.lotus, t => S.mood[t]?.mood ? MOODS[S.mood[t].mood - 1].e + ' ' + MOODS[S.mood[t].mood - 1].t : 'Mood & mindfulness'],
@@ -2631,12 +2631,12 @@ function rkOpen(i) {
     <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0 4px">${r.tags.map(t => `<span class="tag">${RK_TAGS[t]}</span>`).join('')}</div>
     <div class="h3" style="margin:16px 0 6px">Ingredients</div><ul class="rk-ing">${r.ing.map(x => `<li><button data-a="rkTick"><i></i>${esc(x)}</button></li>`).join('')}</ul>
     <div class="h3" style="margin:16px 0 6px">Method</div><ol class="rk-steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-    <div class="rk-actions"><button class="btn" data-a="rkShop">${I.cart} Add to shopping list</button><button class="btn soft" data-a="rkLog">🍽️ Log as today’s ${rkMeal(r)}</button><button class="btn ghost" data-a="rkPlan">📅 Plan for today’s ${r.cat === 'Dinner' ? 'dinner' : 'lunch'}</button><button class="btn ghost js-rkfav" data-a="rkFav">${fav() ? '♥ Saved' : '♡ Save recipe'}</button></div>
+    <div class="rk-actions"><button class="btn" data-a="rkShop">${I.cart} Add to shopping list</button><button class="btn soft" data-a="rkLog">🍽️ Log as today’s ${rkMeal(r)}</button><button class="btn ghost" data-a="rkPlan">📅 Plan for today’s ${r.cat === 'Dinner' ? 'dinner' : r.cat === 'Smoothies' ? 'snack' : 'lunch'}</button><button class="btn ghost js-rkfav" data-a="rkFav">${fav() ? '♥ Saved' : '♡ Save recipe'}</button></div>
     <p class="small muted" style="margin-top:10px">Serves 1 unless noted · values are approximate per serving.</p></div></div>`, {
     rkTick(el) { el.classList.toggle('ck'); },
     rkShop() { r.ing.forEach(t => { if (!S.shopping.some(s => !s.done && s.text.toLowerCase() === t.toLowerCase())) S.shopping.push({ id: uid(), text: t, done: false }); }); save(); toast('Added to shopping list 🛒'); },
     rkLog() { const k = TODAY(), m = rkMeal(r), day = S.food[k] = S.food[k] || {}; (day[m] = day[m] || []).push({ id: uid(), name: r.title, kcal: r.kcal, p: r.protein, c: 0, f: 0 }); save(); toast(`Logged to ${m} ✓`); },
-    rkPlan() { const k = TODAY(), m = S.mealPlan[k] = S.mealPlan[k] || {}; m[r.cat === 'Dinner' ? 'dinner' : 'lunch'] = r.title; save(); toast('Added to today’s meal plan 📅'); },
+    rkPlan() { const k = TODAY(), m = S.mealPlan[k] = S.mealPlan[k] || {}; m[r.cat === 'Dinner' ? 'dinner' : r.cat === 'Smoothies' ? 'snack' : 'lunch'] = r.title; save(); toast('Added to today’s meal plan 📅'); },
     rkFav() { const f = rkFav(), j = f.indexOf(r.title); j >= 0 ? f.splice(j, 1) : f.push(r.title); save(); const b = $('.js-rkfav', d); if (b) b.textContent = fav() ? '♥ Saved' : '♡ Save recipe'; },
   }, () => { if (route().tab === 'health') render(); });
 }
@@ -3375,6 +3375,168 @@ delete HOME_CARDS.health;
     S.v = 13; save();
   }
 })();
+
+/* =========================================================
+   v13 — DIETA tab · Lunch/Snack/Dinner plan · auto shopping list
+   ========================================================= */
+const MP_SLOTS = [['lunch', 'Lunch'], ['snack', 'Snack'], ['dinner', 'Dinner']];
+const dietOK = () => !!(window.RK_DATA && window.DIET_DATA);
+const dietArtCat = r => r.cat === 'Snack' ? (/Smoothie|Cooler/.test(r.title) ? 'Smoothies' : 'Breakfast') : r.cat;
+/* which recipes appear in each meal's dropdown */
+function mpOptions(slot) {
+  const R = (window.RK_DATA || []).filter(r => slot === 'snack' ? r.cat === 'Smoothies' : r.cat === (slot === 'lunch' ? 'Lunch' : 'Dinner')).map(r => r.title).sort();
+  const Dd = (window.DIET_DATA || []).filter(r => r.cat.toLowerCase() === slot).map(r => r.title).sort();
+  const M = (S.recipes || []).map(r => r.name).filter(Boolean).sort();
+  return { R, D: Dd, M };
+}
+function mpSelect(d, slot, label, cur) {
+  const o = mpOptions(slot), all = new Set([...o.R, ...o.D, ...o.M]);
+  const opt = (v, pre) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${pre} · ${esc(v)}</option>`;
+  return `<select class="mini-input mpsel ${cur ? 'set' : ''}" data-save="mplan:${d}:${slot}" aria-label="${label}">
+    <option value="">${label}…</option>
+    ${cur && !all.has(cur) ? `<option value="${esc(cur)}" selected>✏️ ${esc(cur)}</option>` : ''}
+    ${o.D.length ? `<optgroup label="D · Dieta">${o.D.map(v => opt(v, 'D')).join('')}</optgroup>` : ''}
+    ${o.R.length ? `<optgroup label="R · Recipes">${o.R.map(v => opt(v, 'R')).join('')}</optgroup>` : ''}
+    ${o.M.length ? `<optgroup label="My recipes">${o.M.map(v => opt(v, 'M')).join('')}</optgroup>` : ''}
+  </select>`;
+}
+
+/* ---------- ingredient parser: turns every recipe line into amount + unit + item ---------- */
+const ING_FR = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3 };
+const ingNum = s => { s = String(s); const m = /^(\d+)([½¼¾⅓⅔])$/.exec(s); if (m) return +m[1] + ING_FR[m[2]]; if (ING_FR[s]) return ING_FR[s]; if (/^\d+\/\d+$/.test(s)) { const [a, b] = s.split('/'); return a / b; } return parseFloat(s); };
+const ING_DROP = /\b(of choice|to serve|optional|fresh|chopped|diced|sliced|halved|grated|finely|roughly|thinly|crushed|minced|cooked|ripe|large|small|medium|drizzle|light)\b/gi;
+const ING_ALIAS = { 'almond drink': 'almond milk', 'unsweetened almond milk': 'almond milk', 'cocoa powder': 'cacao powder', 'garlic': 'garlic clove', 'garlic cloves': 'garlic clove', 'eggs': 'egg' };
+function ingClean(t, counted) {
+  let x = t.toLowerCase().replace(/\(.*?\)/g, '').split(',')[0].replace(ING_DROP, '').replace(/\s+/g, ' ').trim();
+  x = x.replace(/^(of|a|some)\s+/, '');
+  x = x.replace(/(tomato|potato)es$/, '$1');
+  x = ING_ALIAS[x] || x;
+  if (counted || !/\d/.test(t)) x = x.replace(/(cloves|eggs|carrots|peppers|onions|bananas|pears|apples|lemons|limes|slices|tortillas|courgettes|mushrooms|leaves|fillets|breasts|thighs|avocados|oranges|kiwis|cucumbers|wraps|figs|dates|sprigs|sticks|spears)$/, m => m === 'leaves' ? 'leaf' : m.slice(0, -1));
+  return x;
+}
+function ingParse(line) {
+  let x = String(line).trim(), m;
+  if ((m = /^(.+?)\s*\((\d+(?:\.\d+)?)\s*(g|ml|tbsp|tsp)\)$/i.exec(x))) x = `${m[2]} ${m[3]} ${m[1]}`;
+  if ((m = /^handful of (.+)$/i.exec(x))) x = '30 g ' + m[1];
+  if ((m = /^(?:squeeze|juice) of (?:([\d½¼¾]+) )?(lemon|lime)$/i.exec(x))) x = (m[1] || '¼') + ' ' + m[2];
+  if (/^(squeeze of|juice of)/i.test(x)) x = x.replace(/^(squeeze of|juice of)\s*/i, '');
+  if ((m = /^few raspberries$/i.exec(x))) x = '30 g raspberries';
+  x = x.replace(/^(pinch of|few drops|few|large bunch of|bunch of|spray of|splash of)\s+/i, '');
+  if ((m = /^(\d+[½¼¾⅓⅔]|\d+(?:\.\d+)?|[½¼¾⅓⅔]|\d+\/\d+)\s*(kg|g|ml|l|tsp|tbsp|cm)?\s+(.+)$/i.exec(x))) {
+    let q = ingNum(m[1]), u = (m[2] || '').toLowerCase(), rest = m[3];
+    if (u === 'kg') { q *= 1000; u = 'g'; } if (u === 'l') { q *= 1000; u = 'ml'; }
+    if (u === 'cm') return [{ q: null, u: '', item: ingClean(rest) }];
+    const parts = (u === 'tsp' || u === 'tbsp') && /,|&/.test(rest) ? rest.split(/,|&/) : [rest];
+    return parts.map(p => ({ q, u, item: ingClean(p, !u) })).filter(p => p.item && !/^(hot |cold |boiling )?water$/.test(p.item));
+  }
+  x = x.replace(/^(dressing|dipping|curry sauce|romesco|slaw|topping):\s*/i, '');
+  return x.split(/,|&|\bor\b/).map(p => p.trim()).filter(Boolean).flatMap(p => /^\d|^[½¼¾]/.test(p) ? ingParse(p) : [{ q: null, u: '', item: ingClean(p) }]).map(p => p.item === 'pepper' && /salt/i.test(x) ? Object.assign(p, { item: 'black pepper' }) : p).filter(p => p.item && !/^(ice|(hot |cold |boiling )?water)$/.test(p.item));
+}
+const recipeByTitle = t => (window.DIET_DATA || []).find(r => r.title === t) || (window.RK_DATA || []).find(r => r.title === t) || (S.recipes || []).map(r => ({ title: r.name, ing: String(r.ing || '').split('\n').filter(s => s.trim()) })).find(r => r.title === t);
+const fmtQ = q => { const w = Math.floor(q + 1e-9), f = q - w, fr = [[.25, '¼'], [.5, '½'], [.75, '¾']].find(([v]) => Math.abs(f - v) < .06); return fr ? (w ? w : '') + fr[1] : f < .06 ? String(w) : (Math.round(q * 10) / 10).toString(); };
+/* sum every ingredient of the meals planned for 7 days starting at mon */
+function weekShopping(mon) {
+  const agg = new Map(), meals = [], unknown = [];
+  for (let i = 0; i < 7; i++) {
+    const p = S.mealPlan[addD(mon, i)] || {};
+    for (const [slot] of MP_SLOTS.concat([['breakfast']])) {
+      const t = p[slot]; if (!t) continue;
+      const r = recipeByTitle(t); if (!r) { unknown.push(t); continue; }
+      meals.push(t);
+      r.ing.forEach(line => ingParse(line).forEach(({ q, u, item }) => {
+        const key = item; const a = agg.get(key) || { item, amt: {}, n: 0 };
+        if (q == null || isNaN(q)) a.n++; else a.amt[u] = (a.amt[u] || 0) + q;
+        agg.set(key, a);
+      }));
+    }
+  }
+  const lines = [...agg.values()].sort((a, b) => a.item.localeCompare(b.item)).map(a => {
+    const amts = Object.entries(a.amt).map(([u, q]) => u === 'g' || u === 'ml' ? `${q >= 1000 ? (Math.round(q / 100) / 10) + (u === 'g' ? ' kg' : ' l') : Math.round(q) + ' ' + u}` : u ? `${fmtQ(q)} ${u}` : fmtQ(q));
+    const name = a.item[0].toUpperCase() + a.item.slice(1);
+    return amts.length ? `${name} — ${amts.join(' + ')}` : `${name}${a.n > 1 ? ` (for ${a.n} meals)` : ''}`;
+  });
+  return { lines, meals, unknown };
+}
+function addWeekToShopping(mon) {
+  if (!dietOK()) { needRK(); return toast('Loading recipes… try again in a second'); }
+  const { lines, meals, unknown } = weekShopping(mon);
+  if (!meals.length) return toast('No meals chosen for that week yet');
+  S.shopping = S.shopping.filter(s => s.done || s.auto !== mon);
+  lines.forEach(t => S.shopping.push({ id: uid(), text: t, done: false, auto: mon }));
+  commit();
+  toast(`🛒 ${lines.length} items from ${meals.length} meals${unknown.length ? ` · ${unknown.length} without recipe` : ''}`);
+}
+
+/* ---------- Meal Planner: Plan · Recipes · Dieta · Shopping ---------- */
+hMeals = function () {
+  const tabs = [['plan', 'Plan'], ['recipes', 'Recipes'], ['dieta', 'Dieta'], ['shopping', 'Shopping']];
+  const tab = curTab('meals', tabs);
+  const [h] = modHead('meals', 'Meal Planner', 'health', tabs);
+  if (tab === 'recipes') return h + kitchenScreen();
+  const t = TODAY(), thisMon = addD(t, -((dow(t) + 6) % 7));
+  if (tab === 'plan') {
+    const ready = needRK() && dietOK();
+    const mon = ui.mpWeek || thisMon; ui.mpWeek = mon;
+    const days = Array.from({ length: 7 }, (_, i) => addD(mon, i));
+    const n = days.reduce((a, d) => a + MP_SLOTS.filter(([s]) => (S.mealPlan[d] || {})[s]).length, 0);
+    return h + `<section class="card" style="padding:10px 14px"><div class="cal-head" style="margin:0"><button class="iconbtn" data-a="mpWeek" data-v="-7" aria-label="Previous week">${I.left}</button><div class="h3">${thisMon === mon ? 'This week' : mon === addD(thisMon, 7) ? 'Next week' : fmt(mon, { day: 'numeric', month: 'short' }) + ' – ' + fmt(days[6], { day: 'numeric', month: 'short' })}</div><button class="iconbtn" data-a="mpWeek" data-v="7" aria-label="Next week">${I.right}</button></div></section>`
+      + (ready ? listCard(days.map(d => { const p = S.mealPlan[d] || {}; return `<div class="dayplan ${d === t ? 'today' : ''}"><div class="dl">${fmt(d, { weekday: 'short' })}<small>${pd(d).getDate()}</small></div><div>${MP_SLOTS.map(([s, l]) => mpSelect(d, s, l, p[s] || '')).join('')}</div></div>`; }).join(''))
+        : `<section class="card">${emptyState('🍲', 'Loading recipes…')}</section>`)
+      + `<button class="btn" data-a="mpShop" data-w="${mon}" style="margin-bottom:8px">${I.cart} Add this week to Shopping${n ? ` · ${n} meals` : ''}</button>`
+      + `<p class="small muted" style="text-align:center">D = Dieta recipes · R = RESET Kitchen. Pick your meals, then send the whole week to Shopping — amounts are added up for you.</p>`;
+  }
+  if (tab === 'dieta') return h + dietScreen();
+  /* shopping */
+  const open = S.shopping.filter(s => !s.done), done = S.shopping.filter(s => s.done);
+  return h + `<section class="card"><div class="row" style="gap:8px"><input class="input" id="shop-in" placeholder="Add an item" style="flex:1" enterkeyhint="done"><button class="addc" data-a="shopAdd" aria-label="Add">${I.plus}</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn soft sm" style="flex:1;margin:0" data-a="mpShop" data-w="${thisMon}">🛒 This week’s meals</button><button class="btn soft sm" style="flex:1;margin:0" data-a="mpShop" data-w="${addD(thisMon, 7)}">Next week’s</button></div></section>`
+    + (S.shopping.length ? listCard([...open, ...done].map(s => `<div class="item ${s.done ? 'done' : ''}">${checkBtn(s.done, 'shopToggle', `data-id="${s.id}"`)}<div class="body"><div class="t">${esc(s.text)}</div>${s.auto ? `<div class="m">${s.auto === thisMon ? 'This week' : s.auto === addD(thisMon, 7) ? 'Next week' : 'Week of ' + fmt(s.auto, { day: 'numeric', month: 'short' })}</div>` : ''}</div><button class="delx" data-a="shopDel" data-id="${s.id}" aria-label="Remove">${I.x}</button></div>`).join('')) + (done.length ? `<button class="btn danger" data-a="shopClear">Clear checked items</button>` : '') + `<button class="btn ghost" data-a="shopClearAll">Empty the whole list</button>` : `<section class="card">${emptyState('🛒', 'Your shopping list is empty. Plan your meals and tap “This week’s meals”.')}</section>`);
+};
+
+/* ---------- Dieta tab ---------- */
+const DIET_TAGS = { fish: 'Fish', meat: 'Chicken', veg: 'Eggs', vegan: 'Plant-based', highprotein: 'High protein', quick: 'Quick' };
+function dietList() {
+  const c = ui.dtCat || 'All', q = (ui.dtQ || '').toLowerCase(), tg = ui.dtTag || '';
+  return DIET_DATA.map((r, i) => [r, i]).filter(([r]) => (c === 'All' || (c === 'Saved' ? rkFav().includes(r.title) : r.cat === c)) && (!tg || r.tags.includes(tg)) && (!q || r.title.toLowerCase().includes(q) || r.ing.join(' ').toLowerCase().includes(q)));
+}
+const dietGrid = () => { const L = dietList(); return L.length ? L.map(([r, i]) => `<button class="rk-card" data-a="dtOpen" data-i="${i}"><span class="rk-art" data-dtart="${i}"></span><i class="rk-code">D</i>${rkFav().includes(r.title) ? '<i class="rk-heart">♥</i>' : ''}<span class="rk-t">${esc(r.title)}</span><span class="rk-m">${r.cat} · ${r.kcal} kcal · ${r.protein} g P</span></button>`).join('') : `<div class="small muted" style="grid-column:1/-1;text-align:center;padding:30px">No recipes match.</div>`; };
+function dietScreen() {
+  if (!needRK() || !dietOK()) return `<section class="card">${emptyState('🥗', 'Loading Dieta…')}</section>`;
+  const c = ui.dtCat || 'All', cats = ['All', 'Lunch', 'Snack', 'Dinner', 'Saved'];
+  return `<section class="card tint-accent" style="padding:14px 16px"><div class="h3" style="margin-bottom:2px">Dieta · ${DIET_DATA.length} recipes</div><p class="small" style="margin:0;color:var(--ink2)">Gluten-free · dairy-free · no added sugar. Only foods from your list · amounts for 1 person.</p></section>
+  <div class="chips rk-cats">${cats.map(x => `<button class="chip ${c === x ? 'on' : ''}" data-a="dtCat" data-v="${x}">${x === 'Saved' ? '♥ Saved' : x}</button>`).join('')}</div>
+  <input class="input" id="dt-q" placeholder="Search Dieta recipes or ingredients…" value="${esc(ui.dtQ || '')}" autocomplete="off" style="margin-bottom:10px">
+  <div class="chips" style="margin-bottom:12px">${Object.entries(DIET_TAGS).map(([k, l]) => `<button class="chip sm ${ui.dtTag === k ? 'on' : ''}" data-a="dtTag" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin:0 2px 10px"><span class="small muted js-dt-count">${dietList().length} recipes</span></div>
+  <div class="rk-grid" id="dt-grid">${dietGrid()}</div>`;
+}
+document.addEventListener('input', e => { if (e.target.id === 'dt-q') { ui.dtQ = e.target.value; const g = $('#dt-grid'); if (g) g.innerHTML = dietGrid(); const c = $('.js-dt-count'); if (c) c.textContent = dietList().length + ' recipes'; } });
+function dietOpen(i) {
+  const r = DIET_DATA[i], fav = () => rkFav().includes(r.title), slot = r.cat.toLowerCase();
+  const d = openFull(`<div class="rk-full"><div class="rk-hero" data-dtart="${i}" data-wide="1"></div><div class="rk-body"><div class="eyebrow">D · Dieta · ${r.cat}</div><h1 class="title sm" style="margin:4px 0 12px">${esc(r.title)}</h1>
+    <div class="rk-stats"><div><b>${r.kcal}</b><small>kcal</small></div><div><b>${r.protein} g</b><small>protein</small></div><div><b>${r.mins}</b><small>minutes</small></div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0 4px"><span class="tag">Gluten-free</span><span class="tag">Dairy-free</span>${r.tags.map(t => `<span class="tag">${DIET_TAGS[t]}</span>`).join('')}</div>
+    <div class="h3" style="margin:16px 0 6px">Ingredients · 1 person</div><ul class="rk-ing">${r.ing.map(x => `<li><button data-a="rkTick"><i></i>${esc(x)}</button></li>`).join('')}</ul>
+    <div class="h3" style="margin:16px 0 6px">Method</div><ol class="rk-steps">${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="rk-actions"><button class="btn" data-a="dtPlan">📅 Plan for today’s ${slot}</button><button class="btn soft" data-a="dtShop">${I.cart} Add to shopping list</button><button class="btn ghost" data-a="dtLog">🍽️ Log as today’s ${slot}</button><button class="btn ghost js-rkfav" data-a="rkFav">${fav() ? '♥ Saved' : '♡ Save recipe'}</button></div>
+    <p class="small muted" style="margin-top:10px">Values are approximate per serving.</p></div></div>`, {
+    rkTick(el) { el.classList.toggle('ck'); },
+    dtPlan() { const k = TODAY(), m = S.mealPlan[k] = S.mealPlan[k] || {}; m[slot] = r.title; save(); toast(`Added to today’s ${slot} 📅`); },
+    dtShop() { r.ing.forEach(line => ingParse(line).forEach(({ q, u, item }) => { const name = item[0].toUpperCase() + item.slice(1), t = q == null ? name : `${name} — ${u === 'g' || u === 'ml' ? Math.round(q) + ' ' + u : fmtQ(q) + (u ? ' ' + u : '')}`; if (!S.shopping.some(s => !s.done && s.text.toLowerCase() === t.toLowerCase())) S.shopping.push({ id: uid(), text: t, done: false }); })); save(); toast('Added to shopping list 🛒'); },
+    dtLog() { const k = TODAY(), m = slot === 'snack' ? 'snacks' : slot, day = S.food[k] = S.food[k] || {}; (day[m] = day[m] || []).push({ id: uid(), name: r.title, kcal: r.kcal, p: r.protein, c: 0, f: 0 }); save(); toast(`Logged to ${slot} ✓`); },
+    rkFav() { const f = rkFav(), j = f.indexOf(r.title); j >= 0 ? f.splice(j, 1) : f.push(r.title); save(); const b = $('.js-rkfav', d); if (b) b.textContent = fav() ? '♥ Saved' : '♡ Save recipe'; },
+  }, () => { if (route().tab === 'health') render(); });
+}
+function hydrateDietArt(el) { if (!window.RK_ART || !window.DIET_DATA) return; const r = DIET_DATA[+el.dataset.dtart]; if (!r) return; el.dataset.done = '1'; el.innerHTML = RK_ART(Object.assign({}, r, { cat: dietArtCat(r) }), el.dataset.wide === '1'); }
+new MutationObserver(() => $$('[data-dtart]:not([data-done])').forEach(hydrateDietArt)).observe(document.body, { childList: true, subtree: true });
+Object.assign(A, {
+  mpShop(el) { addWeekToShopping(el.dataset.w); },
+  shopClearAll() { S.shopping = []; commit(); },
+  dtCat(el) { ui.dtCat = el.dataset.v; render(); },
+  dtTag(el) { ui.dtTag = ui.dtTag === el.dataset.v ? '' : el.dataset.v; render(); },
+  dtOpen(el) { dietOpen(+el.dataset.i); },
+});
+SAVERS.mplan = (el, [d, slot]) => { const m = S.mealPlan[d] = S.mealPlan[d] || {}; m[slot] = el.value; el.classList.toggle('set', !!el.value); };
 
 /* ---------- day rollover: refresh when the date changes ---------- */
 let lastDay = TODAY();
