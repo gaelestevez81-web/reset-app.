@@ -1,4 +1,4 @@
-RESET v14 — cómo subirla a GitHub
+RESET v15 — cómo subirla a GitHub
 ================================
 1. Sube TODOS los archivos de este zip (13 archivos), sueltos en la raíz, sin carpetas.
    Si ya existen, GitHub los reemplaza (no hace falta borrar nada):
@@ -11,6 +11,19 @@ VIDEOS + ANATOLY (no van en GitHub)
 - Usa "RESET Exercises Videos.zip" (698 videos ordenados + el programa Anatoly dentro).
 - En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
 - Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
+
+NOVEDADES v15
+- Health vuelve a ser 1 página: Workout (Planner + Mobility) y Nutrition (Meals, Nutrition, Fasting, Water).
+- My Plan: solo 🛠️ Build my routine, 🏆 Anatoly y ⚡ 1 Day Workout. Eliminados Personalized G/M, RESET classic, plantillas y niveles.
+- Build my routine (1 pregunta por pantalla): Gym/Home/Ambos · equipo en casa · objetivo · tiempo sin entrenar · días · qué hacer los otros días (HIIT, Yoga, Stretch, Mobility, Home soft, Cardio, Rest) · tipo de rutina (Recomendada, Full Body, Upper/Lower, Push/Pull/Legs, Pairs, Isolation, Compound) · superseries · minutos inicio → meta y en cuánto tiempo · 🛡️ Lower back care · músculos a reforzar · duración · inicio.
+- Rampa de minutos: la forma más rápida pero sana (máx. +15 min cada 2 semanas).
+- Superseries (ganar músculo) y circuitos (perder grasa) · calentamiento y estiramiento con tus videos · finisher HIIT · cardio en 120 min.
+- Cada sesión cabe en los minutos elegidos (se ajustan ejercicios y series).
+- Ejercicios rotan cada 4 semanas, sin repetir en la semana, semana suave cada 6.
+- Lower back care: −40 % piernas, sin cargas pesadas en la columna, ejercicios de espalda baja en cada sesión.
+- 🔄 Busy? Swap: cada ejercicio tiene 2–3 alternativas en el reproductor.
+- ⬆️ Si llegaste al tope de reps, te sugiere +2,5 kg.
+- 1 Day Workout: dónde, minutos y foco. Queda en tu historial y NO cambia tu rutina.
 
 NOVEDADES v14
 - IMPORTANTE: la app empieza desde CERO (hábitos, tareas, diario, pesos, planes…). Tu backup del 8-dic sigue en tu carpeta.
