@@ -3631,7 +3631,7 @@ const mobSeed = r => dayNum(TODAY()) * 31 + r.id.length * 7 + (ui.mobShuffle || 
 function startMobV(id) {
   const r = MOB_V.find(x => x.id === id), picks = mobPick(r, mobSeed(r));
   if (!picks.length) return toast('Import your videos first (Workout Planner → My Plan)');
-  runSteps({ label: r.ic + ' ' + r.name, steps: picks.map(x => ({ title: x.n, secs: r.secs, note: '', img: 'vk:' + x.k })), auto: true,
+  runSteps({ label: r.ic + ' ' + r.name, steps: picks.flatMap((x, i) => [{ title: x.n, secs: r.secs, note: '', img: 'vk:' + x.k }, ...(i < picks.length - 1 ? [{ title: 'Rest · next: ' + picks[i + 1].n, secs: 15, note: 'Breathe slowly and shake it out.' }] : [])]), auto: true,
     onFinish: m => { const mins = Math.max(m, 1); S.mobilityLog.push({ id: uid(), date: TODAY(), rid: r.id, name: r.name, mins }); S.moves.push({ id: uid(), date: TODAY(), type: 'stretch', mins, label: r.name }); } });
 }
 A.mobV = el => startMobV(el.dataset.id);
@@ -3797,13 +3797,16 @@ function xSession(p, tk, mins, ctx, di) {
 /* recovery / extra days: HIIT, Yoga, Stretch, Mobility, Chair Soft, Cardio */
 const XREC = { hiit: ['🔥', 'HIIT'], yoga: ['🧘', 'Yoga'], stretch: ['🙆', 'Stretch'], mobility: ['🛡️', 'Mobility & Back care'], soft: ['🪑', 'Home soft workout'], cardio: ['🚶', 'Cardio'], rest: ['🌿', 'Rest'] };
 function xRecovery(type, mins, ctx, seed) {
-  const M = Math.min(Math.max(15, +mins || 30), 45), r = rng(hashS(type + seed));
-  if (type === 'hiit') { const it = xFill('hiit', null, 6, r, ctx.back || ctx.easy).map(timedEx); return { title: 'HIIT', mode: 'timed', items: it, work: 40, rest: 20, rounds: Math.max(2, Math.min(5, Math.round(M / 6))), roundRest: 60, warm: false }; }
+  const M = Math.min(Math.max(15, Math.round((+mins || 30) / 2)), 30), r = rng(hashS(type + seed));
+  if (type === 'hiit') { const it = xFill('hiit', null, 6, r, ctx.back || ctx.easy).map(timedEx); return { title: 'HIIT', mode: 'timed', items: it, work: 40, rest: 20, rounds: Math.max(2, Math.min(4, Math.round(M / 6))), roundRest: 60, warm: false }; }
   if (type === 'cardio') { const c = XC.filter(x => x.kind === 'cardio' && (ctx.place === 'gym' || /walking/i.test(x.n))); const x = shuffleS(c, r)[0]; return { title: ctx.place === 'gym' ? 'Cardio' : 'Cardio · brisk walk', mode: 'timed', items: x ? [timedEx(x)] : [], work: M * 60, rest: 0, rounds: 1, roundRest: 0, warm: false }; }
-  const src = { yoga: ['yoga', null, 60], stretch: ['mobility', RX_COOL, 45], mobility: ['mobility', null, 45], soft: ['soft', null, 45] }[type];
-  let it = xFill(src[0], src[1], Math.round(M * 60 / (src[2] + 10)), r, ctx.back);
+  /* few exercises, repeated in rounds, with real rest: [folder, filter, work s, rest s, exercises] */
+  const src = { yoga: ['yoga', null, 60, 15], stretch: ['mobility', RX_COOL, 45, 15], mobility: ['mobility', null, 45, 15], soft: ['soft', null, 45, 15] }[type];
+  const nEx = Math.max(6, Math.min(15, Math.round(M * 60 / (2 * (src[2] + src[3])))));
+  let it = xFill(src[0], src[1], nEx, r, ctx.back);
   if (type === 'mobility') { const lb = shuffleS(XC.filter(x => x.fl.includes('b') && (x.kind === 'yoga' || (x.kind === 'core' && x.e === 'body'))), r).slice(0, 4); it = [...lb, ...it.filter(x => !lb.includes(x))].slice(0, it.length); }
-  return { title: type === 'yoga' ? 'Yoga · Stretch' : type === 'stretch' ? 'Stretch' : type === 'mobility' ? 'Mobility & Back care · Stretch' : 'Home soft workout', mode: 'timed', items: it.map(timedEx), work: src[2], rest: 10, rounds: 1, roundRest: 0, warm: false };
+  const rounds = 2;
+  return { title: type === 'yoga' ? 'Yoga · Stretch' : type === 'stretch' ? 'Stretch' : type === 'mobility' ? 'Mobility & Back care · Stretch' : 'Home soft workout', mode: 'timed', items: it.map(timedEx), work: src[2], rest: src[3], rounds, roundRest: 45, warm: false };
 }
 /* minutes ramp: fastest healthy way from start to goal */
 const STEP_W = { 15: 2, 30: 3, 45: 4, 60: 6, 90: 8, 120: 8 };

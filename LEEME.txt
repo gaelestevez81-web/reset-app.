@@ -12,6 +12,10 @@ RESET DATA (no va en GitHub)
 - En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
 - Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
 
+NOVEDADES v17.1
+- Días de recuperación: siempre 2 rondas con 15 s de descanso entre ejercicios y 45 s entre rondas. Ejercicios variados (6–15 según el tiempo). Mobility/Stretch/Soft 45 s, Yoga 60 s. HIIT 6 × 40/20, máx. 4 rondas. Duran ~16–31 min.
+- Rutinas de Mobility & Flexibility: 15 s de descanso entre ejercicios.
+
 NOVEDADES v17
 - Build my routine: nueva pantalla "Plan your week": para cada día eliges Gym, Home, HIIT, Yoga, Stretch, Mobility, Home soft, Cardio o Rest. Con "Both" decides cuántos días de gym y cuántos de casa (ej. 3 gym + 2 home).
 - "How do you want to split it?" ahora es una lista con explicación de cada opción.
