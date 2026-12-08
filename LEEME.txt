@@ -12,6 +12,21 @@ RESET DATA (no va en GitHub)
 - En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
 - Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
 
+NOVEDADES v17.4
+- GYM = MÁQUINAS: los días de gym usan solo máquinas, poleas, Smith, barra y mancuernas. Nada de silla, bandas, peso corporal, flexiones ni planks.
+- Cada día de gym: calentamiento 5 min en máquina de cardio + movilidad, rutina de máquinas, y estiramiento completo al final (6 estiramientos reales).
+- Pregunta nueva "How do you want to finish your gym days?": Treadmill walk 10–15 min · Cardio HIIT (bici/remo) · Extra stretching · Bodyweight finisher · Nothing. Se suma después de la rutina.
+- Sin finisher automático (ni HIIT en casa).
+- HOME: peso corporal + solo lo que marques (bandas, silla, mancuernas, barra). Bandas y silla solo en casa.
+- Stretch/Mobility: estiramientos reales, sin silla (salvo en casa si marcaste silla).
+
+NOVEDADES v17.3
+- Más variedad: nunca 2 ejercicios de la misma "familia" en una sesión (ej. 3 planks, 2 hammer curls, 2 bench press).
+- Días de Mobility/Stretch/Yoga recorren todo el cuerpo: cuello, hombros, espalda, caderas, piernas, cuádriceps y costados.
+- Mobility & Back care: 3 ejercicios suaves de espalda baja (sin planks) + estiramiento de cuerpo completo.
+- Yoga con lower back care o tras mucho tiempo sin entrenar: sin posturas avanzadas (crow, shoulder stand, plow…).
+- Calentamiento, vuelta a la calma y HIIT también variados.
+
 NOVEDADES v17.1
 - Días de recuperación: siempre 2 rondas con 15 s de descanso entre ejercicios y 45 s entre rondas. Ejercicios variados (6–15 según el tiempo). Mobility/Stretch/Soft 45 s, Yoga 60 s. HIIT 6 × 40/20, máx. 4 rondas. Duran ~16–31 min.
 - Rutinas de Mobility & Flexibility: 15 s de descanso entre ejercicios.
