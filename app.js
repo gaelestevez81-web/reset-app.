@@ -3205,7 +3205,7 @@ function wzToPlan(w) {
   if (w.kind === 'pg') return w.level === 'master' ? { kind: 'pg', level: 'master', start } : { kind: 'pg', level: w.level, len: w.plen, start };
   return { kind: 'pm', place: w.place, mins: +w.mins, len: w.len, focus: w.len === 'day' ? w.focus : '', days: w.len === 'day' ? 7 : +w.pdays, start };
 }
-const masterImportCard = () => `<section class="card"><div class="h3" style="margin-bottom:4px">Load your Anatoly file</div><p class="small muted" style="margin:0 0 10px">Import your <b>Exercises Videos zip</b> (with the program file inside) — or the program file on its own. It stays only on this phone.</p><label class="btn soft" style="cursor:pointer">📥 Import zip or program file<input type="file" id="vidImport" hidden></label></section>`;
+const masterImportCard = () => `<section class="card"><div class="h3" style="margin-bottom:4px">Anatoly is inside RESET DATA</div><p class="small muted" style="margin:0 0 10px">Import <b>RESET DATA.zip</b> once — the videos and Anatoly load together. Nothing else to import.</p><label class="btn soft" style="cursor:pointer">📥 Import RESET DATA.zip<input type="file" id="vidImport" hidden></label></section>`;
 function wizardHTML() {
   const w = ui.wz || (ui.wz = {});
   const flow = wzFlow(w);
@@ -3332,7 +3332,7 @@ importVideoFiles = async function (files) {
     }
     await flush();
     closeSheet(); S.profile.videosAt = new Date().toISOString(); commit();
-    toast(n ? `${n} exercise videos ready 🎬${prog ? ' · Anatoly ✓' : ''}` : prog ? '🏆 Anatoly program loaded ✓' : 'No videos found — pick RESET Exercises Videos.zip');
+    toast(n ? `${n} exercise videos ready 🎬${prog ? ' · Anatoly ✓' : ''}` : prog ? '🏆 Anatoly program loaded ✓' : 'No videos found — pick RESET DATA.zip');
   } catch (e) {
     console.warn(e);
     openSheet('Import failed', `<p class="small">${esc(String(e && (e.message || e.name) || e))}</p><p class="small muted">Send Claude a screenshot of this message.</p>`);
@@ -3580,7 +3580,7 @@ SCREENS.health = r => {
   return `${WAVES}${appHead()}<h1 class="title">Health</h1><p class="hub-sub">Train with your own videos · eat well, plan ahead.</p>
   <div class="eyebrow" style="margin:4px 2px 10px">💪 Workout</div>
   ${hubTiles([['health/workout', 'Workout Planner', I.dumbbell, n ? `Gym · Home · ${n} exercises` : 'Gym · Home'], ['health/mobility', 'Mobility & Flexibility', I.stretch, m ? `Stretch · Yoga · Chair · ${m}` : 'Stretch · Yoga · Chair']])}
-  ${n + m ? '' : `<section class="card">${emptyState('🎬', 'No videos on this phone yet.<br><button class="link" data-a="goImport">Import RESET Exercises Videos.zip</button>')}</section>`}
+  ${n + m ? '' : `<section class="card">${emptyState('🎬', 'No videos on this phone yet.<br><button class="link" data-a="goImport">Import RESET DATA.zip</button>')}</section>`}
   <div class="eyebrow" style="margin:18px 2px 10px">🥗 Nutrition</div>
   ${hubTiles(N_SUBS.map(id => ['health/' + id, HEALTH_MODS[id][0], HEALTH_MODS[id][1](), tileSub(id, t)]))}`;
 };
@@ -3589,7 +3589,7 @@ SCREENS.nutrition = SCREENS.workout;
 /* video library (search + categories) */
 function vLibrary(folders) {
   const all = vcatIn(folders);
-  if (!all.length) return `<section class="card">${emptyState('🎬', 'No videos yet.<br><button class="link" data-a="goImport">Import RESET Exercises Videos.zip</button>')}</section>`;
+  if (!all.length) return `<section class="card">${emptyState('🎬', 'No videos yet.<br><button class="link" data-a="goImport">Import RESET DATA.zip</button>')}</section>`;
   const cat = folders.includes(ui.vcat) ? ui.vcat : '', list = all.filter(x => !cat || x.f === cat);
   return `<input class="input js-vsearch" type="search" placeholder="Search ${all.length} exercises" autocomplete="off" style="margin:0 0 10px">
   <div class="chips" style="margin:0 0 10px"><button class="chip ${cat ? '' : 'on'}" data-a="vCat" data-v="">All</button>${folders.filter(f => all.some(x => x.f === f)).map(f => `<button class="chip ${cat === f ? 'on' : ''}" data-a="vCat" data-v="${f}">${VFOLDER_IC[f] || ''} ${f} · ${all.filter(x => x.f === f).length}</button>`).join('')}</div>
@@ -3641,7 +3641,7 @@ hMobility = function () {
   const t = TODAY();
   if (tab === 'library') return h + vLibrary(M_FOLDERS);
   if (tab === 'routines') {
-    if (!vcatIn(M_FOLDERS).length) return h + `<section class="card">${emptyState('🎬', 'Routines are built from your videos.<br><button class="link" data-a="goImport">Import RESET Exercises Videos.zip</button>')}</section>`;
+    if (!vcatIn(M_FOLDERS).length) return h + `<section class="card">${emptyState('🎬', 'Routines are built from your videos.<br><button class="link" data-a="goImport">Import RESET DATA.zip</button>')}</section>`;
     return h + listCard(MOB_V.map(r => { const c = mobPick(r, mobSeed(r)).length; return c ? nrow(`<span style="font-size:20px">${r.ic}</span>`, r.name, `${Math.max(1, Math.round(c * r.secs / 60))} min · ${c} exercises`, `data-a="mobV" data-id="${r.id}"`, I.play) : ''; }).join(''))
       + `<button class="btn ghost" style="margin-top:4px" data-a="mobShuffle">🔀 Pick different exercises</button>`;
   }
@@ -3827,14 +3827,14 @@ function xWeek(p, wAbs) {
   const ctx = { used: new Set(), rand: rng(hashS(seed)), back: !!p.back, easy: p.gap === '6+' && wAbs < 8, light, seed };
   const out = {};
   days.forEach((d, i) => {
-    const place = p.place === 'both' ? (i % 2 ? 'home' : 'gym') : p.place;
+    const place = (p.dayPlace && p.dayPlace[d]) || (p.place === 'both' ? (i % 2 ? 'home' : 'gym') : p.place);
     Object.assign(ctx, { place, eq: eqSet(place, p.equip), pref: PREF[place] });
     const tk = sl[(wAbs * days.length + i) % sl.length], s = xSession(p, tk, mins, ctx, i);
     if (p.place === 'both') s.title += place === 'gym' ? ' · Gym' : ' · Home';
     if (light) s.title += ' · 🌿 light';
     out[d] = s;
   });
-  Object.entries(p.other || {}).forEach(([d, t]) => { if (t && t !== 'rest' && !out[d]) { const place = p.place === 'gym' ? 'gym' : 'home'; Object.assign(ctx, { place, eq: eqSet(place, p.equip), pref: PREF[place] }); out[d] = Object.assign(xRecovery(t, mins, ctx, seed + d), { tag: XREC[t][0] }); } });
+  Object.entries(p.other || {}).forEach(([d, t]) => { if (t && t !== 'rest' && !out[d]) { const place = p.place === 'gym' ? 'gym' : 'home'; Object.assign(ctx, { place, eq: eqSet(place, p.equip), pref: PREF[place] }); out[d] = Object.assign(xRecovery(t, mins, ctx, seed + d), { tag: XREC[t][0], rec: true }); } });
   const w = { days: out, st: { phase: `${mins} min${light ? ' · 🌿 lighter week' : ''}`, mins, light } };
   if (_xWk.size > 100) _xWk.clear(); _xWk.set(key, w); return w;
 }
@@ -3851,7 +3851,8 @@ const _planLabel = planLabel;
 planLabel = function (p) {
   if (!p || p.kind !== 'custom') return _planLabel(p);
   const G = { lose: 'Lose weight', build: 'Gain muscle', both: 'Lose & build' }[p.goal], P = { gym: 'Gym', home: 'Home', both: 'Gym + Home' }[p.place];
-  return `${P} · ${G} · ${p.days.length} days · ${splitName(p)} · ${p.m0 === p.m1 ? p.m0 + ' min' : p.m0 + '→' + p.m1 + ' min'}${p.back ? ' · 🛡️' : ''}`;
+  const dp = Object.values(p.dayPlace || {}), DAYS = p.place === 'both' && dp.length ? `${dp.filter(x => x === 'gym').length} gym + ${dp.filter(x => x === 'home').length} home days` : `${p.days.length} days`;
+  return `${P} · ${G} · ${DAYS} · ${splitName(p)} · ${p.m0 === p.m1 ? p.m0 + ' min' : p.m0 + '→' + p.m1 + ' min'}${p.back ? ' · 🛡️' : ''}`;
 };
 
 /* player: supersets, circuits, warm-up & cool-down from your videos */
@@ -3889,22 +3890,22 @@ const DAYS7 = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, '
 const CWQ = [
   { k: 'place', q: 'Where will you train?', o: [['gym', '🏋️ Gym'], ['home', '🏠 Home'], ['both', '🔁 Both · alternate']] },
   { k: 'equip', q: 'What do you have at home?', hint: 'Pick all that apply — leave empty for no equipment.', multi: 1, when: a => a.place !== 'gym', o: [['dumbbell', '🏋️ Dumbbells'], ['band', '➰ Elastic bands'], ['bar', '🤸 Pull-up bar'], ['chair', '🪑 Chair']] },
+  { k: 'week', q: 'Plan your week', hint: 'Tap each day: where you train, a recovery session, or rest.', week: 1 },
   { k: 'goal', q: 'Your main goal', o: [['lose', '🔥 Lose weight'], ['build', '💪 Gain muscle'], ['both', '⚖️ Both · tone up']] },
   { k: 'gap', q: 'How long since you trained regularly?', hint: 'A safe start, then RESET speeds up.', o: [['now', 'I train now'], ['1-6', '1–6 months'], ['6+', 'More than 6 months']] },
-  { k: 'days', q: 'Which days will you train?', hint: 'Pick 2 to 6 days.', days: 1 },
-  { k: 'other', q: 'And the other days?', hint: 'Recovery days that still move you forward.', other: 1, when: a => (a.days || []).length < 7 },
   { k: 'split', q: 'How do you want to split it?', split: 1 },
   { k: 'ss', q: 'Supersets & circuits?', hint: 'Two or more exercises back to back — about 30 % more work in the same time.', o: [['1', '✅ Yes · recommended'], ['0', 'No · classic sets']] },
-  { k: 'm0', q: 'Start with how many minutes?', o: MINS.map(m => [String(m), m + ' min']) },
-  { k: 'm1', q: 'Your goal: how many minutes?', o: MINS.map(m => [String(m), m + ' min']) },
-  { k: 'ramp', q: 'Reach it in…', hint: 'RESET takes the fastest healthy path — never more than +15 min every 2 weeks.', when: a => a.m0 && a.m1 && a.m0 !== a.m1, o: [['1', '1 week'], ['2', '2 weeks'], ['4', '4 weeks'], ['8', '8 weeks'], ['12', '12 weeks'], ['26', '6 months'], ['52', '1 year']] },
+  { k: 'm0', q: '⏱️ How long should your workouts be at the START?', hint: 'Choose what you can do today. Haven’t trained in a while? Start short — 15 or 30 min.', o: MINS.map(m => [String(m), m + ' min']) },
+  { k: 'm1', q: a => `🎯 Your GOAL: how long do you want your workouts to be in the end?`, hint: a => `You start at ${a.m0} min. Pick where you want to get to — or the same ${a.m0} min to keep it constant.`, o: MINS.map(m => [String(m), m + ' min']) },
+  { k: 'ramp', q: a => `📈 How fast do you want to go from ${a.m0} to ${a.m1} min?`, hint: 'RESET builds up the fastest healthy way — never more than +15 min every 2 weeks.', when: a => a.m0 && a.m1 && a.m0 !== a.m1, o: [['1', '1 week'], ['2', '2 weeks'], ['4', '4 weeks'], ['8', '8 weeks'], ['12', '12 weeks'], ['26', '6 months'], ['52', '1 year']] },
   { k: 'back', q: '🛡️ Lower back care?', hint: 'Yes = 40 % less leg work, no heavy spinal loading, and 2 lower-back exercises every session.', o: [['1', '🛡️ Yes'], ['0', 'No']] },
-  { k: 'focus', q: 'Anything to bring up?', hint: 'Optional — each adds one exercise.', multi: 1, o: [['arms', '💪 Arms'], ['glutes', '🍑 Glutes'], ['abs', '🔥 Abs'], ['shoulders', '🏔️ Shoulders'], ['back', '🦅 Back']] },
+  { k: 'focus', q: '💪 Want extra work on a muscle group?', hint: 'Optional — each one you pick adds one extra exercise for it every session.', multi: 1, o: [['arms', '💪 Arms'], ['glutes', '🍑 Glutes'], ['abs', '🔥 Abs'], ['shoulders', '🏔️ Shoulders'], ['back', '🦅 Back']] },
   { k: 'len', q: 'Program length', o: [['4', '4 weeks'], ['8', '8 weeks'], ['12', '12 weeks'], ['26', '6 months'], ['52', '1 year']] },
   { k: 'start', q: 'When do you start?', o: [['today', 'Today'], ['monday', 'Next Monday']] },
 ];
 const cwFlow = a => CWQ.filter(x => !x.when || x.when(a));
-const cwPlan = a => ({ kind: 'custom', place: a.place, equip: a.place === 'gym' ? [] : (a.equip || []), goal: a.goal, gap: a.gap, days: (a.days || []).map(Number), other: a.other || {}, split: a.split || 'auto', ss: a.ss !== '0', m0: +a.m0, m1: +a.m1, ramp: a.m0 === a.m1 ? 0 : +a.ramp, back: a.back === '1', focus: a.focus || [], len: +a.len, start: a.start === 'monday' ? addD(mondayOf(TODAY()), 7) : TODAY() });
+const cwWeekParts = a => { const w = a.week || {}, days = [], dayPlace = {}, other = {}; Object.entries(w).forEach(([d, v]) => { if (v === 'gym' || v === 'home') { days.push(+d); dayPlace[d] = v; } else if (v && v !== 'rest') other[d] = v; }); return { days, dayPlace, other }; };
+const cwPlan = a => ({ kind: 'custom', place: a.place, equip: a.place === 'gym' ? [] : (a.equip || []), goal: a.goal, gap: a.gap, ...cwWeekParts(a), split: a.split || 'auto', ss: a.ss !== '0', m0: +a.m0, m1: +a.m1, ramp: a.m0 === a.m1 ? 0 : +a.ramp, back: a.back === '1', focus: a.focus || [], len: +a.len, start: a.start === 'monday' ? addD(mondayOf(TODAY()), 7) : TODAY() });
 function cwHTML() {
   const c = ui.cw, a = c.a, fl = cwFlow(a), i = Math.min(c.i, fl.length), done = i >= fl.length;
   const head = `<section class="card tint-accent"><div class="row"><span class="eyebrow">🛠️ Build my routine</span><span class="spacer"></span><span class="small muted">${Math.min(i + 1, fl.length)} / ${fl.length}</span></div>${pbar(i / fl.length)}</section>`;
@@ -3919,18 +3920,26 @@ function cwHTML() {
       <button class="btn" data-a="cwSave">${I.check} Save my routine</button>${nav(false)}`;
   }
   const Q = fl[i]; let body = '';
-  if (Q.days) body = `<div class="wzopts four">${DAYS7.map(([d, l]) => `<button class="wzopt ${(a.days || []).includes(d) ? 'on' : ''}" data-a="cwDay" data-v="${d}">${l}</button>`).join('')}</div>`;
+  const qq = typeof Q.q === 'function' ? Q.q(a) : Q.q, qh = typeof Q.hint === 'function' ? Q.hint(a) : Q.hint;
+  if (Q.week) {
+    const base = a.place === 'gym' ? [['gym', '🏋️ Gym']] : a.place === 'home' ? [['home', '🏠 Home']] : [['gym', '🏋️ Gym'], ['home', '🏠 Home']];
+    const opts = [...base, ...Object.entries(XREC).filter(([t]) => t !== 'rest').map(([t, [ic, nm]]) => [t, ic + ' ' + nm]), ['rest', '🌿 Rest']];
+    const w = a.week || {}, cnt = { gym: 0, home: 0, rec: 0 }; Object.values(w).forEach(v => { if (v === 'gym' || v === 'home') cnt[v]++; else if (v && v !== 'rest') cnt.rec++; });
+    body = `<p class="small" style="margin:0 0 6px;color:var(--accent-strong);font-weight:600">${[a.place !== 'home' ? cnt.gym + ' gym' : '', a.place !== 'gym' ? cnt.home + ' home' : '', cnt.rec + ' recovery'].filter(Boolean).join(' · ')}</p>` + DAYS7.map(([d, l]) => `<div class="eyebrow" style="margin:12px 2px 6px">${l}</div><div class="chips" style="margin:0">${opts.map(([v, t]) => `<button class="chip ${(w[d] || 'rest') === v ? 'on' : ''}" data-a="cwWeek" data-d="${d}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
+  }
+  else if (Q.days) body = `<div class="wzopts four">${DAYS7.map(([d, l]) => `<button class="wzopt ${(a.days || []).includes(d) ? 'on' : ''}" data-a="cwDay" data-v="${d}">${l}</button>`).join('')}</div>`;
   else if (Q.other) body = DAYS7.filter(([d]) => !(a.days || []).includes(d)).map(([d, l]) => `<div class="eyebrow" style="margin:12px 2px 6px">${l}</div><div class="chips" style="margin:0">${Object.entries(XREC).map(([t, [ic, nm]]) => `<button class="chip ${((a.other || {})[d] || 'rest') === t ? 'on' : ''}" data-a="cwOther" data-d="${d}" data-v="${t}">${ic} ${nm}</button>`).join('')}</div>`).join('');
-  else if (Q.split) { const n = (a.days || []).length, rec = autoSplit(n); body = `<div class="wzopts">${Object.entries(XSPLIT_NAME).map(([v, l]) => `<button class="wzopt ${(a.split || '') === v ? 'on' : ''}" data-a="cwPick" data-q="split" data-v="${v}">${l}${v === 'auto' ? `<small style="display:block;opacity:.7;font-weight:400">${rec === 'syn5' ? 'Chest·Tri / Back·Bi / Legs / Shoulders·Abs / Full' : XSPLIT_NAME[rec]} for ${n} days</small>` : ''}</button>`).join('')}</div>`; }
+  else if (Q.split) { const n = cwWeekParts(a).days.length, rec = autoSplit(n); const DESC = { auto: `${rec === 'syn5' ? 'Chest·Tri / Back·Bi / Legs / Shoulders·Abs / Full' : XSPLIT_NAME[rec]} — best for ${n} training days`, full: 'Whole body every session', ul: 'Upper body one day, lower body the next', ppl: 'Push muscles, pull muscles, legs', pairs: 'Chest+Biceps · Back+Triceps · Legs+Shoulders', iso: 'One muscle group per day', compound: 'Big multi-muscle lifts every session' }; body = listCard(Object.entries(XSPLIT_NAME).map(([v, l]) => `<button class="nrow" data-a="cwPick" data-q="split" data-v="${v}"><span class="ni" style="font-size:18px">${(a.split || '') === v ? '✅' : '○'}</span><span class="body"><span class="t">${l}</span><span class="m">${DESC[v]}</span></span><span class="chev">${I.right}</span></button>`).join('')); }
   else body = `<div class="wzopts ${Q.o.length > 3 ? 'four' : ''}">${Q.o.map(([v, l]) => `<button class="wzopt ${(Q.multi ? (a[Q.k] || []).includes(v) : a[Q.k] === v) ? 'on' : ''}" data-a="${Q.multi ? 'cwTog' : 'cwPick'}" data-q="${Q.k}" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const needNext = Q.multi || Q.days || Q.other || (a[Q.k] != null && !Q.split);
-  return head + `<section class="card"><div class="h3" style="margin-bottom:4px">${Q.q}</div>${Q.hint ? `<p class="small muted" style="margin:0 0 12px">${Q.hint}</p>` : ''}${body}</section>${nav(needNext)}`;
+  const needNext = Q.multi || Q.days || Q.other || Q.week || (a[Q.k] != null && !Q.split);
+  return head + `<section class="card"><div class="h3" style="margin-bottom:4px">${qq}</div>${qh ? `<p class="small muted" style="margin:0 0 12px">${qh}</p>` : ''}${body}</section>${nav(needNext)}`;
 }
 Object.assign(A, {
   cwStart() { ui.cw = { i: 0, a: {} }; ui.wzOpen = true; render(); },
   cwCancel() { ui.cw = null; ui.wzOpen = false; render(); },
   cwBack() { ui.cw.i = Math.max(0, ui.cw.i - 1); render(); },
-  cwNext() { const fl = cwFlow(ui.cw.a), Q = fl[ui.cw.i]; if (Q?.days && !((ui.cw.a.days || []).length >= 2 && ui.cw.a.days.length <= 6)) return toast('Pick 2 to 6 days'); ui.cw.i++; render(); window.scrollTo(0, 0); },
+  cwWeek(el) { const a = ui.cw.a; a.week = a.week || {}; a.week[el.dataset.d] = el.dataset.v; render(); },
+  cwNext() { const fl = cwFlow(ui.cw.a), Q = fl[ui.cw.i]; if (Q?.week) { const n = cwWeekParts(ui.cw.a).days.length; if (n < 1 || n > 6) return toast('Pick 1 to 6 training days (Gym or Home)'); } ui.cw.i++; render(); window.scrollTo(0, 0); },
   cwPick(el) { const a = ui.cw.a; a[el.dataset.q] = el.dataset.v; ui.cw.i++; render(); window.scrollTo(0, 0); },
   cwTog(el) { const a = ui.cw.a, k = el.dataset.q, v = el.dataset.v; a[k] = (a[k] || []).includes(v) ? a[k].filter(x => x !== v) : [...(a[k] || []), v]; render(); },
   cwDay(el) { const a = ui.cw.a, d = +el.dataset.v; a.days = (a.days || []).includes(d) ? a.days.filter(x => x !== d) : [...(a.days || []), d]; if (a.other) delete a.other[d]; render(); },
@@ -3965,6 +3974,231 @@ A.oneDay = () => {
       s.title = '⚡ ' + s.title; s.oneday = true; closeSheet(); runSession(s, { kind: 'oneday' });
     },
   });
+};
+
+/* =========================================================
+   v16 — RESET Kitchen: Healthy + Dairy, Gluten & Sugar Free · real macros · multiplier · paste recipe
+   ========================================================= */
+let rk2State = 0;
+function needRK2() {
+  if (window.RK2) return true;
+  if (rk2State) return false; rk2State = 1;
+  const s = document.createElement('script'); s.src = 'recipes.js?v=16';
+  s.onload = () => { rk2State = 2; if (!sheetActs && !fullEl) render(); };
+  s.onerror = () => { rk2State = 0; };
+  document.head.appendChild(s); return false;
+}
+const NUT_KEYS = [['kcal', 'Calories', 'kcal'], ['p', 'Protein', 'g'], ['c', 'Carbs', 'g'], ['fib', 'Fiber', 'g'], ['sug', 'Sugars', 'g'], ['fat', 'Fat', 'g'], ['sat', 'Saturated fat', 'g'], ['na', 'Sodium', 'mg']];
+const BOOK = { H: ['🥗', 'Healthy'], D: ['🌾', 'Dairy, Gluten & Sugar Free'], M: ['✏️', 'My recipes'] };
+const MULTS = [1, 2, 4, 6, 8];
+const rkAll = () => [...((window.RK2 || {}).R || []), ...(S.recipes || []).filter(r => r.parts).map(r => Object.assign({ b: 'M' }, r))];
+const rkById = id => rkAll().find(r => r.id === id);
+function rkNut(r) {
+  if (r.nut) return r.nut;
+  const F = (window.RK2 || {}).F || {}, n = { kcal: 0, p: 0, c: 0, fib: 0, sug: 0, fat: 0, sat: 0, na: 0 }, K = ['kcal', 'p', 'c', 'fib', 'sug', 'fat', 'sat', 'na'];
+  let miss = 0;
+  r.parts.forEach(([, its]) => its.forEach(([f, g]) => { const v = F[f]; if (!v) { miss++; return; } K.forEach((k, i) => { n[k] += v[i] * g / 100; }); }));
+  n.miss = miss; if (r.b !== 'M') r.nut = n; return n;
+}
+const gFmt = g => g >= 1000 ? (Math.round(g / 10) / 100).toString().replace('.', ',') + ' kg' : g < 5 ? (Math.round(g * 10) / 10) + ' g' : Math.round(g) + ' g';
+const nFmt = (v, u) => u === 'kcal' ? Math.round(v) + '' : u === 'mg' ? Math.round(v) + ' mg' : (Math.round(v * 10) / 10) + ' g';
+const foodLabel = f => f.replace(/\s*\((?:raw|dry|canned, drained|drained|skinless, raw|raw, peeled|raw, lean|plain, 0%|100% almonds|100% peanuts|unsalted|extra virgin|unseasoned|grated|lox|jarred|cooked|frozen|gluten-free|edible)\)/g, '').replace(/\s*\((.*?)\)/g, ' ($1)');
+
+/* ---------- recipe list ---------- */
+function rkListHTML(book) {
+  if (!needRK2()) return `<section class="card">${emptyState('🍲', 'Loading recipes…')}</section>`;
+  const cats = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack', '★ Saved'], cat = cats.includes(ui.rkCat) ? ui.rkCat : 'All';
+  const fav = S.rkFav || [];
+  let L = rkAll().filter(r => r.b === book && (cat === 'All' || (cat === '★ Saved' ? fav.includes(r.id) : r.c === cat)));
+  const head = book === 'M' ? `<button class="btn" data-a="rkPaste" style="margin-bottom:12px">📋 Paste a recipe</button><p class="small muted" style="margin:-4px 2px 12px">Copy a recipe from your book or a website, paste it, and RESET splits title, ingredients and steps and calculates the macros. It stays only on this phone.</p>`
+    : `<section class="card tint-accent" style="padding:12px 16px"><div class="h3">${BOOK[book][0]} ${BOOK[book][1]}</div><div class="small muted">${L.length} recipes · real macros per serving · base 1 serving, cook ×2 to ×8 for meal prep</div></section>`;
+  if (!L.length && book === 'M') return head + `<section class="card">${emptyState('✏️', 'No recipes of your own yet.')}</section>`;
+  return head + `<input class="input js-rksearch" type="search" placeholder="Search recipes or ingredients" autocomplete="off" style="margin:0 0 10px">
+  <div class="chips" style="margin:0 0 10px">${cats.map(c => `<button class="chip ${cat === c ? 'on' : ''}" data-a="rkCat" data-v="${c}">${c}</button>`).join('')}</div>
+  <div class="js-rklist">${listCard(L.map(r => { const n = rkNut(r); return `<button class="nrow" data-a="rkOpen2" data-id="${esc(r.id)}" data-s="${esc((r.t + ' ' + r.parts.map(p => p[1].map(i => i[0]).join(' ')).join(' ')).toLowerCase())}"><span class="body"><span class="t">${fav.includes(r.id) ? '★ ' : ''}${esc(r.t)}</span><span class="m">${r.c} · ${Math.round(n.kcal)} kcal · P ${Math.round(n.p)} g · ${(r.p || 0) + (r.k || 0)} min</span></span><span class="chev">${I.right}</span></button>`; }).join(''))}</div>`;
+}
+document.addEventListener('input', e => { if (e.target.classList?.contains('js-rksearch')) { const q = e.target.value.trim().toLowerCase(); $$('.js-rklist [data-s]').forEach(b => { b.style.display = !q || b.dataset.s.includes(q) ? '' : 'none'; }); } });
+A.rkCat = el => { ui.rkCat = el.dataset.v; render(); };
+
+/* ---------- recipe detail with multiplier & nutrition table ---------- */
+function rkDetailHTML(r, m) {
+  const n = rkNut(r), fav = (S.rkFav || []).includes(r.id);
+  const ing = r.parts.map(([name, its]) => `<div class="eyebrow" style="margin:16px 2px 6px">${esc(name)}</div><ul class="rk-ing">${its.map(([f, g, h]) => r.b === 'M' ? `<li><b>${g ? gFmt(g * m) : '—'}</b><span>${esc(h)}<small>${f !== 'unrecognised' ? '≈ ' + esc(foodLabel(f)) : 'not recognised — not in the macros'}</small></span></li>` : `<li><b>${gFmt(g * m)}</b><span>${esc(foodLabel(f))}${h ? `<small>${m === 1 ? esc(h) : '1 serving: ' + esc(h)}</small>` : ''}</span></li>`).join('')}</ul>`).join('');
+  const table = `<table class="rk-nut"><thead><tr><th></th><th>Per serving</th>${m > 1 ? `<th>Total ×${m}</th>` : ''}</tr></thead><tbody>${NUT_KEYS.map(([k, l, u]) => `<tr><td>${l}</td><td>${nFmt(n[k], u)}</td>${m > 1 ? `<td>${nFmt(n[k] * m, u)}</td>` : ''}</tr>`).join('')}</tbody></table>
+    <p class="small muted" style="margin:6px 2px 0">${r.b === 'M' ? 'Approximate — calculated from the ingredients RESET recognised' + (n.miss ? ` (${n.miss} not recognised)` : '') + '.' : 'Calculated from the grams above × USDA FoodData Central values per 100 g (raw weights).'}</p>`;
+  return `<div class="rk-d"><div class="eyebrow">${BOOK[r.b][0]} ${BOOK[r.b][1]} · ${r.c}</div><h2 class="h2" style="margin:6px 0 4px">${esc(r.t)}</h2>${r.d ? `<p class="small muted" style="margin:0 0 10px">${esc(r.d)}</p>` : ''}
+    <div class="chips" style="margin:0 0 6px"><span class="tag">⏱ ${(r.p || 0) + (r.k || 0)} min</span>${r.kp ? `<span class="tag">🧊 ${esc(r.kp)}</span>` : ''}${r.fr && r.fr !== 'No' ? `<span class="tag">❄️ ${esc(r.fr)}</span>` : ''}</div>
+    <div class="rk-macros"><div><b>${Math.round(n.kcal * m)}</b><small>kcal</small></div><div><b>${Math.round(n.p * m)}</b><small>protein</small></div><div><b>${Math.round(n.c * m)}</b><small>carbs</small></div><div><b>${Math.round(n.fat * m)}</b><small>fat</small></div><div><b>${Math.round(n.fib * m)}</b><small>fiber</small></div></div>
+    <div class="eyebrow" style="margin:14px 2px 6px">Servings · cook for meal prep</div>
+    <div class="seg rk-mult">${MULTS.map(x => `<button class="${x === m ? 'on' : ''}" data-a="rkMult" data-v="${x}">×${x}</button>`).join('')}</div>
+    ${ing}
+    <div class="eyebrow" style="margin:18px 2px 6px">Method</div><ol class="steps">${r.s.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    <div class="eyebrow" style="margin:18px 2px 6px">Nutrition</div>${table}
+    <div class="row" style="gap:8px;margin-top:18px;flex-wrap:wrap"><button class="btn" style="flex:1 1 100%" data-a="rkShop2">🛒 Add ×${m} to Shopping</button>
+    <button class="btn soft" style="flex:1" data-a="rkPlan2">📅 Add to today</button><button class="btn soft" style="flex:1" data-a="rkLog">📓 Log to diary</button><button class="btn ghost" style="flex:1" data-a="rkFav2">${fav ? '★ Saved' : '☆ Save'}</button>${r.b === 'M' ? `<button class="btn ghost" style="flex:1" data-a="rkDelMine">Delete</button>` : ''}</div></div>`;
+}
+const slotFor = c => ({ Breakfast: 'breakfast', Lunch: 'lunch', Dinner: 'dinner', Snack: 'snack' })[c] || 'lunch';
+function rkOpen2(id) {
+  const r = rkById(id); if (!r) return toast('Recipe not found');
+  let m = 1;
+  const d = openFull(`<div class="js-rkd rk-full">${rkDetailHTML(r, m)}</div>`, {
+    rkMult(el) { m = +el.dataset.v; $('.js-rkd', d).innerHTML = rkDetailHTML(r, m); },
+    rkShop2() { addItemsToShopping(rkIngTotals([[r, m]])); toast(`🛒 Added ingredients for ${m} serving${m > 1 ? 's' : ''}`); },
+    rkPlan2() { const k = TODAY(), p = S.mealPlan[k] = S.mealPlan[k] || {}; p[slotFor(r.c)] = r.id; save(); toast(`Added to today’s ${slotFor(r.c)} 📅`); },
+    rkLog() { const n = rkNut(r), k = TODAY(), meal = { Breakfast: 'breakfast', Lunch: 'lunch', Dinner: 'dinner', Snack: 'snacks' }[r.c] || 'lunch'; const day = S.food[k] = S.food[k] || {}; (day[meal] = day[meal] || []).push({ id: uid(), name: r.t, kcal: Math.round(n.kcal), p: Math.round(n.p), c: Math.round(n.c), f: Math.round(n.fat) }); save(); toast('Logged to today’s food diary 📓'); },
+    rkFav2() { const f = S.rkFav = S.rkFav || []; const i = f.indexOf(r.id); if (i >= 0) f.splice(i, 1); else f.push(r.id); save(); $('.js-rkd', d).innerHTML = rkDetailHTML(r, m); },
+    rkDelMine() { S.recipes = (S.recipes || []).filter(x => x.id !== r.id); save(); closeFull(); render(); toast('Deleted'); },
+  });
+}
+A.rkOpen2 = el => rkOpen2(el.dataset.id);
+
+/* ---------- shopping: add up grams per ingredient ---------- */
+function rkIngTotals(list) {
+  const tot = {};
+  list.forEach(([r, m]) => r.parts.forEach(([, its]) => its.forEach(([f, g, h]) => { if (f === 'water') return; tot[f] = (tot[f] || 0) + g * m; })));
+  return Object.entries(tot).sort((a, b) => a[0].localeCompare(b[0])).map(([f, g]) => `${foodLabel(f)[0].toUpperCase() + foodLabel(f).slice(1)} — ${gFmt(g)}`);
+}
+function addItemsToShopping(lines, tag) {
+  if (tag) S.shopping = S.shopping.filter(s => s.done || s.auto !== tag);
+  lines.forEach(t => { if (!S.shopping.some(s => !s.done && s.text === t)) S.shopping.push({ id: uid(), text: t, done: false, auto: tag || '' }); });
+  save();
+}
+A.mpShop = el => {
+  if (!needRK2()) return toast('Recipes are still loading');
+  const mon = el.dataset.w, sv = +(ui.mpServ || 1), list = [];
+  for (let i = 0; i < 7; i++) { const p = S.mealPlan[addD(mon, i)] || {}; MP4.forEach(([s]) => { const r = p[s] && rkById(p[s]); if (r) list.push([r, sv]); }); }
+  if (!list.length) return toast('Plan some meals first');
+  addItemsToShopping(rkIngTotals(list), mon); render();
+  toast(`🛒 ${list.length} meals${sv > 1 ? ` ×${sv}` : ''} added up in Shopping`);
+};
+
+/* ---------- Meal Planner: Plan · Healthy · DGS-Free · Mine · Shopping ---------- */
+const MP4 = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['snack', 'Snack'], ['dinner', 'Dinner']];
+function mpSelect4(d, slot, label, cur) {
+  const cat = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' }[slot];
+  const all = rkAll(), g = b => all.filter(r => r.b === b && (b === 'M' || r.c === cat)).sort((x, y) => x.t.localeCompare(y.t));
+  const opt = r => `<option value="${esc(r.id)}" ${r.id === cur ? 'selected' : ''}>${r.b} · ${esc(r.t)}</option>`;
+  return `<select class="mini-input mpsel ${cur ? 'set' : ''}" data-save="mplan:${d}:${slot}" aria-label="${label}"><option value="">${label}…</option>
+    <optgroup label="🌾 Dairy, Gluten & Sugar Free">${g('D').map(opt).join('')}</optgroup><optgroup label="🥗 Healthy">${g('H').map(opt).join('')}</optgroup>${g('M').length ? `<optgroup label="✏️ My recipes">${g('M').map(opt).join('')}</optgroup>` : ''}</select>`;
+}
+hMeals = function () {
+  const tabs = [['plan', 'Plan'], ['healthy', 'Healthy'], ['dgsf', 'DGS-Free'], ['mine', 'Mine'], ['shopping', 'Shop']];
+  const tab = curTab('meals', tabs), [h] = modHead('meals', 'Meal Planner', 'health', tabs);
+  if (tab === 'healthy') return h + rkListHTML('H');
+  if (tab === 'dgsf') return h + rkListHTML('D');
+  if (tab === 'mine') return h + rkListHTML('M');
+  const t = TODAY(), thisMon = addD(t, -((dow(t) + 6) % 7));
+  if (tab === 'plan') {
+    const ready = needRK2(), mon = ui.mpWeek || thisMon; ui.mpWeek = mon;
+    const days = Array.from({ length: 7 }, (_, i) => addD(mon, i)), sv = +(ui.mpServ || 1);
+    const n = days.reduce((a, d) => a + MP4.filter(([s]) => (S.mealPlan[d] || {})[s]).length, 0);
+    const dayTot = d => { const p = S.mealPlan[d] || {}; let k = 0, pr = 0; MP4.forEach(([s]) => { const r = p[s] && rkById(p[s]); if (r) { const x = rkNut(r); k += x.kcal; pr += x.p; } }); return k ? `<div class="small muted" style="margin-top:4px">${Math.round(k)} kcal · P ${Math.round(pr)} g</div>` : ''; };
+    return h + `<section class="card" style="padding:10px 14px"><div class="cal-head" style="margin:0"><button class="iconbtn" data-a="mpWeek" data-v="-7" aria-label="Previous week">${I.left}</button><div class="h3">${thisMon === mon ? 'This week' : mon === addD(thisMon, 7) ? 'Next week' : fmt(mon, { day: 'numeric', month: 'short' })}</div><button class="iconbtn" data-a="mpWeek" data-v="7" aria-label="Next week">${I.right}</button></div></section>`
+      + (ready ? listCard(days.map(d => { const p = S.mealPlan[d] || {}; return `<div class="dayplan ${d === t ? 'today' : ''}"><div class="dl">${fmt(d, { weekday: 'short' })}<small>${pd(d).getDate()}</small></div><div style="flex:1;min-width:0">${MP4.map(([s, l]) => `<div class="mprow">${mpSelect4(d, s, l, p[s] || '')}${p[s] ? `<button class="iconbtn sm" data-a="mpOpen2" data-id="${esc(p[s])}" aria-label="Open recipe">📖</button>` : ''}</div>`).join('')}${dayTot(d)}</div></div>`; }).join('')) : `<section class="card">${emptyState('🍲', 'Loading recipes…')}</section>`)
+      + `<div class="eyebrow" style="margin:6px 2px 6px">Shopping for how many servings per meal?</div><div class="seg" style="margin-bottom:10px">${[1, 2, 4].map(x => `<button class="${x === sv ? 'on' : ''}" data-a="mpServ" data-v="${x}">×${x}</button>`).join('')}</div>`
+      + `<button class="btn" data-a="mpShop" data-w="${mon}" style="margin-bottom:8px">${I.cart} Add this week to Shopping${n ? ` · ${n} meals` : ''}</button>`
+      + `<p class="small muted" style="text-align:center">D = Dairy, Gluten & Sugar Free · H = Healthy · M = your recipes. Amounts are added up per ingredient.</p>`;
+  }
+  const open = S.shopping.filter(s => !s.done), done = S.shopping.filter(s => s.done);
+  return h + `<section class="card"><div class="row" style="gap:8px"><input class="input" id="shop-in" placeholder="Add an item" style="flex:1" enterkeyhint="done"><button class="addc" data-a="shopAdd" aria-label="Add">${I.plus}</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn soft sm" style="flex:1;margin:0" data-a="mpShop" data-w="${thisMon}">🛒 This week’s meals</button><button class="btn soft sm" style="flex:1;margin:0" data-a="mpShop" data-w="${addD(thisMon, 7)}">Next week’s</button></div></section>`
+    + (S.shopping.length ? listCard([...open, ...done].map(s => `<div class="item ${s.done ? 'done' : ''}">${checkBtn(s.done, 'shopToggle', `data-id="${s.id}"`)}<div class="body"><div class="t">${esc(s.text)}</div></div><button class="iconbtn sm" data-a="shopDel" data-id="${s.id}" aria-label="Delete">✕</button></div>`).join('')) + `<div class="row" style="gap:8px"><button class="btn ghost" style="flex:1" data-a="shopClear">Clear ticked</button><button class="btn ghost" style="flex:1" data-a="shopClearAll">Clear all</button></div>` : `<section class="card">${emptyState('🛒', 'Your list is empty.')}</section>`);
+};
+A.mpServ = el => { ui.mpServ = +el.dataset.v; render(); };
+A.mpOpen2 = el => rkOpen2(el.dataset.id);
+A.shopClearAll = () => { S.shopping = []; commit(); };
+if (HEALTH_MODS.meals) HEALTH_MODS.meals[2] = () => '353 recipes · real macros · plan · shopping';
+
+/* ---------- Paste recipe: your own recipes, macros worked out on this phone ---------- */
+const PASTE_UNITS = { g: 1, gr: 1, gram: 1, grams: 1, kg: 1000, ml: 1, l: 1000, tbsp: 15, tablespoon: 15, tablespoons: 15, tsp: 5, teaspoon: 5, teaspoons: 5, cup: 240, cups: 240, oz: 28.35, lb: 453.6, pinch: 0.4, clove: 4, cloves: 4, slice: 35, slices: 35, can: 240, tin: 240 };
+const PIECE_G = { egg: 50, eggs: 50, onion: 110, shallot: 40, garlic: 4, lemon: 30, lime: 25, tomato: 120, tomatoes: 120, potato: 170, 'sweet potato': 150, avocado: 140, banana: 110, apple: 180, carrot: 70, pepper: 150, zucchini: 200, courgette: 200, cucumber: 300, 'chicken breast': 170, 'chicken thigh': 100, fillet: 150, tortilla: 25, pita: 60, scallion: 15 };
+const FOOD_ALIAS = [[/chicken breast/, 'chicken breast (skinless, raw)'], [/chicken thigh/, 'chicken thigh (skinless, raw)'], [/\bchicken\b/, 'chicken breast (skinless, raw)'], [/salmon/, 'salmon fillet (raw)'], [/\bcod\b/, 'cod fillet (raw)'], [/prawn|shrimp/, 'shrimp (raw, peeled)'], [/minced beef|ground beef|beef mince/, 'lean ground beef 93% (raw)'], [/steak|beef/, 'beef sirloin (raw, lean)'], [/turkey/, 'lean ground turkey 93% (raw)'], [/pork/, 'pork tenderloin (raw)'], [/tuna/, 'tuna in water (canned, drained)'], [/tofu/, 'firm tofu'], [/egg white/, 'egg whites'], [/\beggs?\b/, 'egg (whole)'], [/olive oil|\boil\b/, 'olive oil (extra virgin)'], [/sesame oil/, 'toasted sesame oil'], [/garlic/, 'garlic'], [/red onion/, 'red onion'], [/spring onion|scallion|green onion/, 'scallion'], [/shallot/, 'shallot'], [/onion/, 'onion'], [/ginger/, 'fresh ginger'], [/lemon/, 'lemon juice'], [/lime/, 'lime juice'], [/coconut milk/, 'coconut milk (canned)'], [/almond milk/, 'unsweetened almond milk'], [/greek yogh?urt|yogh?urt/, 'greek yogurt (plain, 0%)'], [/feta/, 'feta cheese'], [/parmesan/, 'parmesan (grated)'], [/mozzarella/, 'part-skim mozzarella'], [/cheddar|cheese/, 'cheddar cheese'], [/\bmilk\b/, 'milk 2%'], [/sweet potato/, 'sweet potato'], [/potato/, 'potato'], [/quinoa/, 'quinoa (dry)'], [/brown rice/, 'brown rice (dry)'], [/\brice noodle/, 'rice noodles (dry)'], [/\brice\b/, 'jasmine rice (dry)'], [/oat/, 'rolled oats'], [/lentil/, 'red lentils (dry)'], [/chickpea/, 'chickpeas (canned, drained)'], [/black bean/, 'black beans (canned, drained)'], [/kidney bean/, 'kidney beans (canned, drained)'], [/white bean|cannellini|butter bean/, 'white beans (canned, drained)'], [/spinach/, 'baby spinach'], [/kale/, 'kale'], [/broccoli/, 'broccoli / broccolini'], [/cauliflower/, 'cauliflower'], [/courgette|zucchini/, 'zucchini'], [/aubergine|eggplant/, 'eggplant'], [/mushroom/, 'mushrooms'], [/cherry tomato/, 'cherry tomatoes'], [/tinned tomato|canned tomato|chopped tomato|crushed tomato/, 'canned crushed tomatoes'], [/tomato puree|tomato paste/, 'tomato paste'], [/tomato/, 'tomato'], [/red pepper|bell pepper|\bpepper\b(?!corn)/, 'red bell pepper'], [/carrot/, 'carrot'], [/celery/, 'celery'], [/cucumber/, 'cucumber'], [/avocado/, 'avocado'], [/cabbage/, 'cabbage (green)'], [/lettuce|salad leaves|rocket|arugula/, 'mixed salad leaves'], [/peas/, 'frozen peas'], [/sweetcorn|corn/, 'sweet corn kernels'], [/green bean/, 'green beans'], [/asparagus/, 'asparagus'], [/banana/, 'banana'], [/blueberr/, 'blueberries'], [/strawberr/, 'strawberries'], [/raspberr/, 'raspberries'], [/berr/, 'mixed berries (frozen)'], [/apple/, 'apple'], [/mango/, 'mango'], [/almond butter/, 'almond butter (100% almonds)'], [/peanut butter/, 'natural peanut butter (100% peanuts)'], [/almond/, 'almonds'], [/walnut/, 'walnuts'], [/cashew/, 'cashews'], [/peanut/, 'roasted peanuts (unsalted)'], [/pumpkin seed/, 'pumpkin seeds'], [/chia/, 'chia seeds'], [/sesame/, 'sesame seeds'], [/tahini/, 'tahini'], [/tamari/, 'tamari (gluten-free)'], [/soy sauce/, 'soy sauce'], [/miso/, 'white miso'], [/honey/, 'honey'], [/maple/, 'maple syrup'], [/balsamic/, 'balsamic vinegar'], [/cider vinegar/, 'apple cider vinegar'], [/vinegar/, 'red wine vinegar'], [/mustard/, 'dijon mustard'], [/olive/, 'kalamata olives'], [/caper/, 'capers (drained)'], [/stock|broth/, 'low-sodium stock'], [/cocoa|cacao/, 'unsweetened cocoa powder'], [/cinnamon/, 'ground cinnamon'], [/cumin/, 'ground cumin'], [/paprika/, 'smoked paprika'], [/turmeric/, 'ground turmeric'], [/coriander seed|ground coriander/, 'ground coriander'], [/coriander|cilantro/, 'fresh cilantro'], [/parsley/, 'fresh parsley'], [/basil/, 'fresh basil'], [/mint/, 'fresh mint'], [/dill/, 'fresh dill'], [/chilli|chili/, 'chili flakes'], [/salt/, 'sea salt'], [/black pepper|peppercorn/, 'black pepper'], [/water/, 'water']];
+const fracN = s => s.replace(/½/g, '.5').replace(/¼/g, '.25').replace(/¾/g, '.75').replace(/⅓/g, '.33').replace(/⅔/g, '.67').replace(/(\d+)\s*\/\s*(\d+)/g, (_, a, b) => String(+a / +b)).replace(/,(\d)/g, '.$1');
+function pasteParseLine(line) {
+  const raw = line.replace(/^[-•*·]\s*/, '').trim(), l = fracN(raw.toLowerCase());
+  const m = l.match(/^(\d*\.?\d+)\s*(?:-\s*\d*\.?\d+)?\s*([a-z]+)?\.?\s*(?:of\s+)?(.*)$/);
+  const name = (m ? m[3] || '' : l) + ' ' + l;
+  const food = (FOOD_ALIAS.find(([rx]) => rx.test(name)) || [])[1] || null;
+  let g = null;
+  if (m) {
+    const q = +m[1], u = (m[2] || '').toLowerCase();
+    if (PASTE_UNITS[u]) g = q * PASTE_UNITS[u];
+    else { const pk = Object.keys(PIECE_G).find(k => (u + ' ' + (m[3] || '')).includes(k)); g = q * (pk ? PIECE_G[pk] : 100); }
+  }
+  return { text: line.trim(), food, g };
+}
+function pasteParse(text) {
+  const lines = text.split(/\n/).map(s => s.trim()).filter(Boolean);
+  const title = lines.shift() || 'My recipe';
+  const isIng = s => /^[-•*·]?\s*(\d|½|¼|¾|⅓|⅔)/.test(s) && s.length < 90 && !/^\d+[.)]\s+[A-Z][a-z]+.*\s.*\s.*\s/.test(s);
+  const ing = [], steps = [];
+  let mode = '';
+  lines.forEach(s => { const low = s.toLowerCase(); if (/^(ingredients?|ingredientes)\b/.test(low)) { mode = 'i'; return; } if (/^(method|instructions|directions|steps|preparación|elaboración)\b/.test(low)) { mode = 's'; return; } if (mode === 's') { steps.push(s.replace(/^\d+[.)]\s*/, '')); return; } if (mode === 'i' || isIng(s)) ing.push(pasteParseLine(s)); else steps.push(s.replace(/^\d+[.)]\s*/, '')); });
+  return { title, ing, steps };
+}
+A.rkPaste = () => {
+  openSheet('📋 Paste a recipe', `<p class="small muted" style="margin:0 0 8px">First line = title. Ingredient lines start with an amount (e.g. "200 g chicken breast", "1 tbsp olive oil"). The rest becomes the method.</p>
+    <textarea class="input" id="rk-paste" rows="12" placeholder="Paste the recipe here…"></textarea>
+    <label class="small" style="display:flex;gap:8px;align-items:center;margin:10px 2px"><span>Servings this recipe makes</span><input class="input" id="rk-serv" inputmode="numeric" value="1" style="width:70px"></label>
+    <label class="small" style="display:flex;gap:8px;align-items:center;margin:0 2px 10px"><span>Meal</span><select class="input" id="rk-cat"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label>
+    <button class="btn" data-a="rkPasteSave">Save recipe</button>`, {
+    rkPasteSave() {
+      const txt = val('#rk-paste'); if (!txt.trim()) return toast('Paste a recipe first');
+      const p = pasteParse(txt), sv = Math.max(1, +val('#rk-serv') || 1);
+      const its = p.ing.map(x => [x.food || 'unrecognised', x.g ? Math.round(x.g / sv * 10) / 10 : 0, x.text]);
+      const r = { id: 'm-' + uid(), b: 'M', c: val('#rk-cat') || 'Lunch', t: p.title, d: '', p: 0, k: 0, kp: '', fr: '', parts: [['Ingredients (per serving)', its]], s: p.steps.length ? p.steps : ['—'], tg: ['mine'] };
+      S.recipes = (S.recipes || []).filter(x => x.parts); S.recipes.push(r); save(); closeSheet(); ui.mt.meals = 'mine'; render(); rkOpen2(r.id);
+    },
+  });
+};
+
+/* =========================================================
+   v17 — Move today's workout to tomorrow (the week shifts until the next rest day)
+   ========================================================= */
+const _planOnV15 = planOn;
+const isFreeDay = o => !o || o.rest || (o.session && o.session.rec);
+function postponedWeek(p, mon) {
+  const out = Array.from({ length: 7 }, (_, i) => _planOnV15(p, addD(mon, i)));
+  (S.profile.postpone || []).filter(x => x >= mon && x <= addD(mon, 6)).sort().forEach(date => {
+    const i = dayNum(date) - dayNum(mon); if (isFreeDay(out[i])) return;
+    let carry = out[i]; out[i] = Object.assign({}, out[i], { rest: true, postponed: true, session: null });
+    for (let j = i + 1; j < 7 && carry; j++) { const cur = out[j]; out[j] = Object.assign({}, carry, { moved: true }); carry = isFreeDay(cur) ? null : cur; }
+    if (carry) out.dropped = carry.session?.title || '';
+  });
+  return out;
+}
+planOn = function (p, k) {
+  if (!p) return null;
+  const mon = mondayOf(k), pp = S.profile.postpone || [];
+  if (!pp.some(x => x >= mon && x <= addD(mon, 6))) return _planOnV15(p, k);
+  return postponedWeek(p, mon)[dayNum(k) - dayNum(mon)];
+};
+Object.assign(A, {
+  postponeToday() {
+    const k = TODAY(), p = curPlan(), o = p && planOn(p, k);
+    if (!o || o.rest) return toast('Nothing to move today');
+    S.profile.postpone = [...new Set([...(S.profile.postpone || []), k])];
+    const w = postponedWeek(p, mondayOf(k)); commit();
+    toast(w.dropped ? `Moved to tomorrow ✓ · “${w.dropped}” doesn’t fit this week` : 'Moved to tomorrow ✓ — your week shifts one day until the next rest day');
+  },
+  postponeUndo() { const k = TODAY(); S.profile.postpone = (S.profile.postpone || []).filter(x => x !== k); commit(); toast('Back to the original plan'); },
+});
+const _planScreenV16 = planScreen;
+planScreen = function () {
+  let out = _planScreenV16();
+  const p = curPlan(); if (!p || ui.wzOpen) return out;
+  const o = planOn(p, TODAY());
+  if (o?.postponed) return `<section class="card tint-accent" style="padding:12px 16px"><div class="row"><span>⏭ Today’s workout moved to tomorrow.</span><span class="spacer"></span><button class="link" data-a="postponeUndo">Undo</button></div></section>` + out;
+  if (o && !o.rest && !sessionDone(TODAY())) out = out.replace(/(data-a="planStart"[^>]*>[\s\S]*?<\/button>)/, `$1<button class="btn ghost" style="margin-top:8px" data-a="postponeToday">⏭ Can’t today? Move to tomorrow</button>`);
+  return out;
+};
+const _homeProgram = HOME_RENDER.program;
+HOME_RENDER.program = () => {
+  const p = curPlan(), o = p && planOn(p, TODAY());
+  if (o?.postponed) return `<section class="card wk-mini"><div class="body"><div class="eyebrow">Today’s workout</div><div class="h3">Moved to tomorrow ⏭</div></div><button class="link" data-a="postponeUndo">Undo</button></section>`;
+  let h = _homeProgram();
+  if (o && !o.rest && !sessionDone(TODAY())) h = h.replace('<button class="playc"', '<button class="iconbtn" data-a="postponeToday" aria-label="Move to tomorrow" title="Move to tomorrow" style="font-size:18px">⏭</button><button class="playc"');
+  return h;
 };
 
 /* ---------- day rollover: refresh when the date changes ---------- */

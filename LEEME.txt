@@ -1,4 +1,4 @@
-RESET v15 — cómo subirla a GitHub
+RESET v17 — cómo subirla a GitHub
 ================================
 1. Sube TODOS los archivos de este zip (13 archivos), sueltos en la raíz, sin carpetas.
    Si ya existen, GitHub los reemplaza (no hace falta borrar nada):
@@ -7,10 +7,29 @@ RESET v15 — cómo subirla a GitHub
    apple-touch-icon.png, LEEME.txt
 2. Espera 1–2 minutos y abre la app. Si ves la versión anterior, ciérrala y ábrela de nuevo.
 
-VIDEOS + ANATOLY (no van en GitHub)
-- Usa "RESET Exercises Videos.zip" (698 videos ordenados + el programa Anatoly dentro).
+RESET DATA (no va en GitHub)
+- Usa "RESET DATA.zip": 698 videos ordenados + el programa Anatoly. Un solo zip para todo.
 - En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
 - Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
+
+NOVEDADES v17
+- Build my routine: nueva pantalla "Plan your week": para cada día eliges Gym, Home, HIIT, Yoga, Stretch, Mobility, Home soft, Cardio o Rest. Con "Both" decides cuántos días de gym y cuántos de casa (ej. 3 gym + 2 home).
+- "How do you want to split it?" ahora es una lista con explicación de cada opción.
+- Preguntas de minutos más claras: duración al EMPEZAR → tu META final → en cuánto tiempo pasar de X a Y min.
+- "Want extra work on a muscle group?" (antes "Anything to bring up?").
+- ⏭ "Can’t today? Move to tomorrow": mueve el entrenamiento de hoy a mañana; la semana se corre un día hasta el siguiente día de descanso/recuperación. Botón Undo. También en Home (icono ⏭).
+- Anatoly: solo RESET DATA.zip, nada más que importar.
+
+NOVEDADES v16
+- Recetario nuevo: 353 recetas originales RESET.
+  · 🥗 Healthy: 203 (tus 200 de antes rehechas + nuevas) · Breakfast 50 · Lunch 66 · Dinner 66 · Snacks/Smoothies 21.
+  · 🌾 Dairy, Gluten & Sugar Free: 150 · Breakfast 30 · Lunch 45 · Dinner 45 · Snack 30.
+- Cada receta: gramos exactos + medida casera, salsa/aderezo/marinado propio, pasos detallados, tiempo, nevera/congelador.
+- Macros REALES: la app los calcula con los gramos × valores USDA por 100 g (kcal, proteína, carbos, fibra, azúcar, grasa, grasa saturada, sodio).
+- Multiplicador ×1 ×2 ×4 ×6 ×8: recalcula cantidades y muestra la nutrición por ración y del total (meal prep).
+- Botones en cada receta: Add to Shopping (multiplicado), Add to today, Log to diary, Save ★.
+- Plan: Breakfast · Lunch · Snack · Dinner por día, total de kcal y proteína por día, y "Add this week to Shopping" ×1/×2/×4 que suma gramos por ingrediente.
+- "Mine" + 📋 Paste a recipe: pegas una receta (de tu libro o web), RESET separa ingredientes y pasos y calcula macros aproximados. Solo en tu teléfono.
 
 NOVEDADES v15
 - Health vuelve a ser 1 página: Workout (Planner + Mobility) y Nutrition (Meals, Nutrition, Fasting, Water).

@@ -674,3 +674,24 @@ select.mpsel+select.mpsel{margin-top:6px}
 .hrow .s{font-size:13px;color:var(--muted)}
 .run-img .runvid{width:100%;height:280px;border-radius:20px;overflow:hidden;background:#fff;display:grid;place-items:center}
 .run-img .runvid video,.run-img .runvid img{width:100%;height:100%;object-fit:contain}
+
+/* v16 kitchen */
+.rk-ing{list-style:none;margin:0;padding:0}
+.rk-ing li{display:flex;gap:12px;padding:8px 2px;border-top:1px solid var(--line,rgba(0,0,0,.06));align-items:baseline}
+.rk-ing li:first-child{border-top:0}
+.rk-ing b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.rk-ing span{flex:1}
+.rk-ing small{display:block;color:var(--muted);font-size:12.5px}
+.rk-macros{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 4px}
+.rk-macros div{background:var(--accent-soft,#eef3e8);border-radius:14px;padding:8px 4px;text-align:center}
+.rk-macros b{display:block;font-size:18px}
+.rk-macros small{font-size:11px;color:var(--muted)}
+.rk-nut{width:100%;border-collapse:collapse;font-size:14px}
+.rk-nut th{text-align:right;font-size:12px;color:var(--muted);font-weight:600;padding:4px 2px}
+.rk-nut td{padding:7px 2px;border-top:1px solid var(--line,rgba(0,0,0,.06));text-align:right;font-variant-numeric:tabular-nums}
+.rk-nut td:first-child{text-align:left}
+.rk-mult button{font-weight:700}
+.rk-d .steps li{margin-bottom:8px}
+.ptabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none}
