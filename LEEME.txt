@@ -1,4 +1,4 @@
-RESET v13 — cómo subirla a GitHub
+RESET v14 — cómo subirla a GitHub
 ================================
 1. Sube TODOS los archivos de este zip (13 archivos), sueltos en la raíz, sin carpetas.
    Si ya existen, GitHub los reemplaza (no hace falta borrar nada):
@@ -7,10 +7,23 @@ RESET v13 — cómo subirla a GitHub
    apple-touch-icon.png, LEEME.txt
 2. Espera 1–2 minutos y abre la app. Si ves la versión anterior, ciérrala y ábrela de nuevo.
 
-VIDEOS + MASTER (no van en GitHub)
-- Usa el zip nuevo "Exercises_Videos_Master.zip": son tus mismos 286 videos + el programa Master dentro.
-- En la app: Health → Workout Planner → My Plan → "Import videos (.zip)".
-- Se importan los videos y el Master queda cargado solo. Todo se guarda solo en tu teléfono.
+VIDEOS + ANATOLY (no van en GitHub)
+- Usa "RESET Exercises Videos.zip" (698 videos ordenados + el programa Anatoly dentro).
+- En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
+- Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
+
+NOVEDADES v14
+- IMPORTANTE: la app empieza desde CERO (hábitos, tareas, diario, pesos, planes…). Tu backup del 8-dic sigue en tu carpeta.
+- Barra de abajo: Home · To do · Workout · Nutrition · Growth · Progress. Profile se abre con ⚙️.
+- Workout: Workout Planner (My Plan · Library · Progress) y Mobility & Flexibility (rutinas hechas con tus videos de Stretch, Yoga y Chair).
+- Nutrition: Meal Planner, Nutrition, Fasting y Water.
+- Library con buscador y categorías: Gym Machines, Gym Free Weights, Bodyweight, Calisthenics, Resistance Bands, HIIT and Cardio, Yoga, Mobility and Stretch, Chair Soft.
+- Eliminadas todas las fotos antiguas de ejercicios: solo tus videos.
+- Home: Today's workout mínimo (nombre + ▶), hábitos como lista con check, "To do…", sin Evening routine ni Recipe idea.
+- To do (antes Plan): sin Routines.
+- Growth: solo Learning, Journaling y Mindset.
+- Pesos: cada serie se guarda al momento y se recuerda en días distintos y entre programas.
+- Master ahora se llama Anatoly.
 
 NOVEDADES v13
 - Meal Planner: pestañas Plan · Recipes · Dieta · Shopping.

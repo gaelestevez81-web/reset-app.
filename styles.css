@@ -652,3 +652,25 @@ button.wsd{font:inherit;color:inherit;cursor:pointer}
 select.mpsel{appearance:none;-webkit-appearance:none;color:var(--muted);background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-family:inherit}
 select.mpsel.set{color:var(--ink);font-weight:500}
 select.mpsel+select.mpsel{margin-top:6px}
+
+.mprow{display:flex;gap:6px;align-items:center}.mprow+.mprow{margin-top:6px}
+.mprow select.mpsel{flex:1;min-width:0;margin:0}
+.mpview{flex:0 0 40px;height:40px;border:0;border-radius:12px;background:var(--accent-soft);font-size:17px;cursor:pointer}
+.mpview:disabled{opacity:.3}
+
+/* v14 */
+.wk-mini{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.wk-mini .body{flex:1;min-width:0}
+.wk-mini .h3{margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playc{width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.playc svg{width:22px;height:22px}
+.hlist{display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:12px;width:100%;padding:11px 2px;background:none;border:0;border-top:1px solid var(--line,rgba(0,0,0,.06));text-align:left;font:inherit;color:inherit;cursor:pointer}
+.hrow:first-child{border-top:0}
+.hrow .hck{width:24px;height:24px;border-radius:8px;border:2px solid var(--accent);display:grid;place-items:center;flex:none;font-size:14px;font-weight:700;color:#fff}
+.hrow.on .hck{background:var(--accent)}
+.hrow .t{flex:1;font-size:16px}
+.hrow.on .t{color:var(--muted);text-decoration:line-through}
+.hrow .s{font-size:13px;color:var(--muted)}
+.run-img .runvid{width:100%;height:280px;border-radius:20px;overflow:hidden;background:#fff;display:grid;place-items:center}
+.run-img .runvid video,.run-img .runvid img{width:100%;height:100%;object-fit:contain}

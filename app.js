@@ -361,10 +361,10 @@ function taskItem(x) {
 /* ---------- PLAN ---------- */
 SCREENS.plan = r => {
   if (r.sub === 'goal' && r.id) return goalDetail(r.id);
-  const seg = ['tasks', 'habits', 'routines', 'goals', 'calendar'].includes(r.sub) ? r.sub : ui.planSeg;
+  const seg = ['tasks', 'habits', 'goals', 'calendar'].includes(r.sub) ? r.sub : ['tasks', 'habits', 'goals', 'calendar'].includes(ui.planSeg) ? ui.planSeg : 'tasks';
   ui.planSeg = seg;
-  const segs = [['tasks', 'Tasks'], ['habits', 'Habits'], ['routines', 'Routines'], ['goals', 'Goals'], ['calendar', 'Calendar']];
-  return `${WAVES}${appHead()}${head('', 'Your Plan', 'Organize your life, one step at a time.')}
+  const segs = [['tasks', 'Tasks'], ['habits', 'Habits'], ['goals', 'Goals'], ['calendar', 'Calendar']];
+  return `${WAVES}${appHead()}${head('', 'To do…', 'Organize your life, one step at a time.')}
   <div class="seg" role="tablist">${segs.map(([id, l]) => `<button class="${seg === id ? 'on' : ''}" data-a="go" data-to="plan/${id}">${l}</button>`).join('')}</div>
   ${({ tasks: planTasks, habits: planHabits, routines: planRoutines, goals: planGoals, calendar: planCalendar })[seg]()}`;
 };
@@ -1453,11 +1453,8 @@ SCREENS.growth = r => {
   return `${WAVES}${appHead()}<h1 class="title">Growth</h1><p class="hub-sub">Learn, reflect, create and evolve.</p>
   ${hubTiles([
     ['growth/learning', 'Learning', I.grad, S.learning.length ? plural(S.learning.length, 'goal') : 'Set a goal'],
-    ['growth/reading', 'Reading', I.bookOpen, reading ? `${reading} in progress` : 'Your library'],
     ['growth/journaling', 'Journaling', I.pen, S.journal.some(j => j.date === t) ? 'Written today ✓' : 'Today’s prompt'],
     ['growth/mindset', 'Mindset', I.brain, 'Gratitude & affirmations'],
-    ['growth/creativity', 'Creativity', I.palette, S.projects.length ? plural(S.projects.length, 'project') : 'Ideas & projects'],
-    ['growth/skills', 'Life Skills', I.layers, `${skillsDone()}/${LIFE_SKILLS.length * 5} lessons`],
   ])}
   <section class="card tint-accent"><div class="eyebrow" style="margin-bottom:4px">Today’s intention</div>
     <input class="inline-input" style="font-family:var(--serif);font-size:20px;width:100%;border-color:rgba(0,0,0,.08)" placeholder="Today I choose to…" value="${esc(S.intention[t] || '')}" data-save="intention"></section>`;
@@ -1930,7 +1927,7 @@ Object.assign(A, {
 });
 
 /* ---------- home (customisable) ---------- */
-const HOME_CARDS = { quote: 'Thought for today', today: 'Today’s progress', habits: 'Today’s habits', water: 'Hydration', tasks: 'Up next (tasks)', routine: 'Current routine', shortcuts: 'Breathe & Journal', fasting: 'Fasting timer', mood: 'Mood check-in', intention: 'Today’s intention' };
+const HOME_CARDS = { quote: 'Thought for today', today: 'Today’s progress', habits: 'Today’s habits', water: 'Hydration', tasks: 'To do…', routine: 'Current routine', shortcuts: 'Breathe & Journal', fasting: 'Fasting timer', mood: 'Mood check-in', intention: 'Today’s intention' };
 const DEFAULT_HOME = [['quote', 1], ['today', 1], ['habits', 1], ['water', 1], ['tasks', 1], ['routine', 1], ['shortcuts', 1], ['fasting', 0], ['mood', 0], ['intention', 0]];
 function homeLayout() {
   const l = (S.profile.home || []).filter(([id]) => HOME_CARDS[id]).map(x => [...x]);
@@ -1956,7 +1953,7 @@ const HOME_RENDER = {
     const t = TODAY();
     const due = S.tasks.filter(x => !x.done && x.date && x.date <= t).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     const list = [...due, ...S.tasks.filter(x => !x.done && !x.date).slice(0, 3), ...tasksOn(t).filter(x => x.done)].slice(0, 6);
-    return `<section class="card"><div class="card-head"><span class="eyebrow">Up next</span><button class="link" data-a="newTask">+ Add</button></div>${list.length ? `<ul class="list">${list.map(taskItem).join('')}</ul>` : emptyState('☕', 'Nothing planned. Enjoy the space — or add a task.')}</section>`;
+    return `<section class="card"><div class="card-head"><span class="eyebrow">To do…</span><button class="link" data-a="newTask">+ Add</button></div>${list.length ? `<ul class="list">${list.map(taskItem).join('')}</ul>` : emptyState('☕', 'Nothing planned. Enjoy the space — or add a task.')}</section>`;
   },
   routine: () => {
     const t = TODAY(), rk = currentRoutine(), rs = S.routines[rk], rdn = routineDone(rk, t).filter(id => rs.some(s => s.id === id)).length, mins = sum(rs.map(s => +s.mins || 0));
@@ -2294,7 +2291,7 @@ async function vKeys() {
 }
 async function vResolve(key) {
   const ks = await vKeys(); if (ks.has(key)) return key;
-  const base = key.slice(3); for (const pre of ['gy:', 'bw:', 'bd:']) if (ks.has(pre + base)) return pre + base; return null;
+  const b0 = vNorm(key.slice(3)); for (const base of [key.slice(3), b0, (window.VALIAS || {})[b0]]) if (base) for (const pre of ['gy:', 'bw:', 'bd:']) if (ks.has(pre + base)) return pre + base; return null;
 }
 async function vGet(key) {
   const k = await vResolve(key); if (!k) return null;
@@ -2324,7 +2321,7 @@ function loadZip() {
   return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'jszip.min.js'; s.onload = res; s.onerror = () => rej(new Error('could not load jszip.min.js — is it uploaded to GitHub?')); document.head.appendChild(s); });
 }
 const VTYPES = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', gif: 'image/gif' };
-const keyForPath = p => { const gym = /(^|\/)(gym|compound)\//i.test(p), band = /band/i.test(p); return (gym ? 'gy:' : band ? 'bd:' : 'bw:') + vNorm(p); };
+const keyForPath = p => { const gym = /(^|\/)(gym[^\/]*|compound)\//i.test(p), band = /band/i.test(p), k = (gym ? 'gy:' : band ? 'bd:' : 'bw:') + vNorm(p), parts = p.split('/'); if (window.vcatAdd) vcatAdd(k, parts.length > 1 ? parts[parts.length - 2] : '', parts[parts.length - 1].replace(/\.[^.]+$/, '')); return k; };
 async function importVideoFiles(files) {
   const prog = openSheet('Importing videos', `<div class="small muted" id="imp-msg">Preparing…</div><div style="margin-top:12px">${pbar(0)}</div><p class="small muted" style="margin-top:14px">Keep RESET open until it finishes. Videos are saved only on this device.</p>`, {});
   const msg = t => { const m = $('#imp-msg'); if (m) m.textContent = t; }, bar = p => { const b = $('.sheet .bar i'); if (b) b.style.width = Math.round(p * 100) + '%'; };
@@ -2757,7 +2754,7 @@ delete HEALTH_MODS.sleep;
 
 
 /* =========================================================
-   v12 — BALANCED PLANS from your own videos · Personalized (G) & (M) · Master
+   v12 — BALANCED PLANS from your own videos · Personalized (G) & (M) · Anatoly
    ========================================================= */
 /* ---------- v12 · exercise pools (ONLY exercises that have a video) ---------- */
 /* entry 'Name' = pool's default source · 'bw|Name' / 'bd|Name' / 'gy|Name' = override */
@@ -3023,7 +3020,7 @@ function planLabel(p) {
   if (p.kind === 'gym') return `Gym · ${p.goal === 'lose' ? 'Lose weight' : 'Build muscle'} · ${p.days} days · ${LEN_LABEL[p.weeks] || p.weeks + ' weeks'}`;
   if (p.kind === 'home-bands') return `Home · Elastic bands · ${p.days} days · ${LEN_LABEL[p.weeks] || '4 weeks'}`;
   if (p.kind === 'home-compound') return +p.days === 1 ? 'Home · Compound · 1 day (travel)' : `Home · Compound · ${p.days || 3} days`;
-  if (p.kind === 'pg') return p.level === 'master' ? 'Personalized (G) · Master · 8 weeks' : `Personalized (G) · ${capF(p.level)} · ${LEN_LABEL[p.len] || '8 weeks'}${p.len === '180d' || p.len === '360d' ? ' · levels up' : ''}`;
+  if (p.kind === 'pg') return p.level === 'master' ? 'Anatoly · 8 weeks' : `Personalized (G) · ${capF(p.level)} · ${LEN_LABEL[p.len] || '8 weeks'}${p.len === '180d' || p.len === '360d' ? ' · levels up' : ''}`;
   if (p.kind === 'pm') { const L = { day: 'Daily', week: '1 week', '4w': '4 weeks', '8w': '8 weeks' }[p.len]; return p.len === 'day' ? `Personalized (M) · ${capF(p.place)} · ${p.mins} min · Daily · ${capF(p.focus)}` : `Personalized (M) · ${capF(p.place)} · ${p.mins} min · ${L} · ${p.days} days (${(PM_SPLIT[p.days] || []).map(f => f[0].toUpperCase()).join(' ')})`; }
   return PLAN_KINDS[p.kind];
 }
@@ -3037,7 +3034,8 @@ function sessionMins(s) {
 const sessionDone = k => S.workoutLog.some(l => l.date === k && (l.prog || l.plan)) || S.mobilityLog.some(l => l.date === k && l.prog);
 
 /* ---------- set-based + timed player ---------- */
-const lastLift = n => { const L = (S.lifts || []).filter(x => x.n === n && x.w); return L.length ? L[L.length - 1] : null; };
+const liftId = (n, v) => { const b = vNorm(v ? String(v).slice(3) : n); return (window.VALIAS || {})[b] || b; };
+const lastLift = (n, v) => { const id = liftId(n, v), L = (S.lifts || []).filter(x => x.w != null && (x.n === n || liftId(x.n, x.v) === id || vNorm(x.n) === id)); return L.length ? L[L.length - 1] : null; };
 function buildQueue(s) {
   const q = [];
   if (s.mode === 'timed') {
@@ -3059,7 +3057,7 @@ function runSession(s, meta) {
     <div class="pl-media"></div><div class="pl-phase"></div><div class="pl-title"></div><div class="pl-mid"></div><div class="pl-next small muted"></div><div class="pl-ctrl"></div></div>`, {
     plPause() { paused = !paused; const b = $('.pl-play', d); if (b) b.textContent = paused ? '▶' : '❚❚'; },
     plNext() { go2(i + 1); }, plPrev() { go2(Math.max(0, i - 1)); },
-    plSetDone() { const st = q[i], w = parseFloat(String(val('#pl-w') || '').replace(',', '.')), r = val('#pl-r'); lifts.push({ date: TODAY(), n: st.e.n, set: st.set, w: isNaN(w) ? null : w, reps: r }); go2(i + 1); },
+    plSetDone() { const st = q[i], w = parseFloat(String(val('#pl-w') || '').replace(',', '.')), r = val('#pl-r'); const L = { date: TODAY(), n: st.e.n, v: st.e.v || '', set: st.set, w: isNaN(w) ? null : w, reps: r }; lifts.push(L); if (L.w != null) { S.lifts = (S.lifts || []).concat([L]); save(); } go2(i + 1); },
     plWm(el) { const inp = $('#pl-w'); const v = parseFloat(String(inp.value || '0').replace(',', '.')) || 0; inp.value = Math.max(0, Math.round((v + +el.dataset.v) * 10) / 10); },
     plFinish() { finish(); },
   }, () => { clearInterval(iv); try { wakeLock?.release(); } catch (e) { } wakeLock = null; });
@@ -3091,7 +3089,7 @@ function runSession(s, meta) {
       ctrlTimed(); paint(); buzz(); return;
     }
     left = 0;
-    const ll = lastLift(st.e.n), prev = lifts.filter(x => x.n === st.e.n).slice(-1)[0];
+    const ll = lastLift(st.e.n, st.e.v), prev = lifts.filter(x => x.n === st.e.n).slice(-1)[0];
     const wv = prev?.w ?? ll?.w ?? '';
     $m('.pl-phase').textContent = `Set ${st.set} of ${st.sets}`; $m('.pl-phase').className = 'pl-phase';
     $m('.pl-mid').innerHTML = `<div class="pl-reps">${esc(String(st.e.reps))}${/s$/.test(String(st.e.reps)) || st.e.reps === 'max' ? '' : ' reps'}</div>${st.e.note ? `<div class="small muted" style="text-align:center">${esc(st.e.note)}</div>` : ''}${st.e.slot === 'lowback' ? '<div class="small" style="text-align:center;color:var(--accent-strong)">🛡️ Back care · no pain, stop if it hurts</div>' : ''}
@@ -3110,7 +3108,6 @@ function runSession(s, meta) {
   function finish() {
     if (!saved) {
       saved = true; const mins = Math.max(5, Math.round((Date.now() - t0) / 60000)), k = TODAY(), stretch = /stretch/i.test(s.title);
-      S.lifts = (S.lifts || []).concat(lifts.filter(x => x.w != null));
       if (stretch) S.mobilityLog.push({ id: uid(), date: k, rid: 'plan', name: s.title, mins, prog: meta?.kind || 'plan' });
       else S.workoutLog.push({ id: uid(), date: k, wid: 'plan', name: s.title, mins, prog: meta?.kind || 'plan' });
       S.moves.push({ id: uid(), date: k, type: stretch ? 'stretch' : 'strength', mins, label: s.title });
@@ -3134,8 +3131,8 @@ function sessionPreview(s, k) {
 }
 
 /* ---------- exercise sheet: video, weight history chart, log a set without the player ---------- */
-function liftChart(n) {
-  const L = (S.lifts || []).filter(x => x.n === n && x.w != null), by = {};
+function liftChart(n, v) {
+  const L = (S.lifts || []).filter(x => x.w != null && (x.n === n || liftId(x.n, x.v) === liftId(n, v))), by = {};
   L.forEach(x => { by[x.date] = Math.max(by[x.date] ?? 0, +x.w); });
   const pts = Object.keys(by).sort().slice(-12).map(k => [k, by[k]]);
   if (pts.length < 2) return pts.length ? `<p class="small muted" style="margin:6px 0 0">One session logged — the chart appears after your second.</p>` : '';
@@ -3152,12 +3149,12 @@ function liftChart(n) {
 function exSheet(n, v) {
   const e = { n, v: v || 'gy:' + vNorm(n) };
   const paint = () => {
-    const L = (S.lifts || []).filter(x => x.n === n && x.w != null), by = {};
+    const L = (S.lifts || []).filter(x => x.w != null && (x.n === n || liftId(x.n, x.v) === liftId(n, v))), by = {};
     L.forEach(x => (by[x.date] = by[x.date] || []).push(x));
     const dates = Object.keys(by).sort().reverse().slice(0, 8), best = L.length ? Math.max(...L.map(x => +x.w)) : null, ll = lastLift(n);
     return `${evbox(e, 'pl-vid sheetvid', 1)}
       <div class="exstats"><div><b>${ll ? ll.w + ' kg' : '–'}</b><small>last</small></div><div><b>${best != null ? best + ' kg' : '–'}</b><small>best</small></div><div><b>${dates.length ? Object.keys(by).length : 0}</b><small>sessions</small></div></div>
-      ${liftChart(n)}
+      ${liftChart(n, e.v)}
       <div class="eyebrow" style="margin:14px 2px 8px">Log a set</div>
       <div class="pl-log" style="justify-content:flex-start"><button class="cbtn sm" data-a="exWm" data-v="-2.5">−</button><label><input id="ex-w" class="input" inputmode="decimal" value="${ll?.w ?? ''}" placeholder="kg"><small>weight (kg)</small></label><button class="cbtn sm" data-a="exWm" data-v="2.5">+</button><label><input id="ex-r" class="input" inputmode="numeric" value="${esc(String(ll?.reps || ''))}" placeholder="reps"><small>reps</small></label></div>
       <button class="btn" style="margin-top:10px" data-a="exLog">${I.check} Save set</button>
@@ -3166,7 +3163,7 @@ function exSheet(n, v) {
   const refresh = () => { const b = $('.sheet .sheet-body') || $('.sheet'); const host = $('.js-exs'); if (host) host.innerHTML = paint(); };
   openSheet(n, `<div class="js-exs">${paint()}</div>`, {
     exWm(el) { const inp = $('#ex-w'); const x = parseFloat(String(inp.value || '0').replace(',', '.')) || 0; inp.value = Math.max(0, Math.round((x + +el.dataset.v) * 10) / 10); },
-    exLog() { const w = parseFloat(String(val('#ex-w')).replace(',', '.')), r = val('#ex-r'); if (isNaN(w)) return toast('Add the weight first'); const k = TODAY(), set = (S.lifts || []).filter(x => x.n === n && x.date === k).length + 1; S.lifts = (S.lifts || []).concat([{ date: k, n, set, w, reps: r }]); save(); refresh(); buzz(); toast(`Set ${set} saved · ${w} kg ✓`); },
+    exLog() { const w = parseFloat(String(val('#ex-w')).replace(',', '.')), r = val('#ex-r'); if (isNaN(w)) return toast('Add the weight first'); const k = TODAY(), set = (S.lifts || []).filter(x => x.n === n && x.date === k).length + 1; S.lifts = (S.lifts || []).concat([{ date: k, n, v: v || '', set, w, reps: r }]); save(); refresh(); buzz(); toast(`Set ${set} saved · ${w} kg ✓`); },
     exDelDay(el) { const d = el.dataset.d; S.lifts = (S.lifts || []).filter(x => !(x.n === n && x.date === d)); save(); refresh(); toast('Deleted'); },
   });
 }
@@ -3179,7 +3176,7 @@ const WZ_Q = {
   days: ['Days per week', [['2', '2 days'], ['3', '3 days'], ['4', '4 days'], ['5', '5 days'], ['6', '6 days']]],
   cdays: ['How often?', [['1', '1 day · travel / any day'], ['2', '2 days a week'], ['3', '3 days a week']]],
   weeks: ['Program length', [['1', '1 week'], ['2', '2 weeks'], ['4', '4 weeks'], ['8', '8 weeks'], ['12', '12 weeks'], ['26', '6 months'], ['52', '1 year']]],
-  level: ['Your level', [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced'], ['master', '🏆 Master']]],
+  level: ['Your level', [['beginner', 'Beginner'], ['intermediate', 'Intermediate'], ['advanced', 'Advanced'], ['master', '🏆 Anatoly']]],
   plen: ['How long?', [['4w', '4 weeks'], ['8w', '8 weeks'], ['12w', '12 weeks'], ['180d', '180 days'], ['360d', '360 days']]],
   place: ['Where?', [['home', '🏠 Home'], ['gym', '🏋️ Gym']]],
   mins: ['How long?', [['30', '30 min'], ['45', '45 min'], ['60', '60 min']]],
@@ -3189,7 +3186,7 @@ const WZ_Q = {
 };
 const WZ_HINT = {
   plen: '180 & 360 days level up by themselves every 3 months and rotate exercises every 4 weeks.',
-  level: 'Every gym day keeps legs lighter and adds lower-back care and extra arms. Master = your powerbuilding file.',
+  level: 'Every gym day keeps legs lighter and adds lower-back care and extra arms. Anatoly = your powerbuilding program.',
 };
 function wzFlow(w) {
   const f = ['kind'];
@@ -3207,7 +3204,7 @@ function wzToPlan(w) {
   if (w.kind === 'pg') return w.level === 'master' ? { kind: 'pg', level: 'master', start } : { kind: 'pg', level: w.level, len: w.plen, start };
   return { kind: 'pm', place: w.place, mins: +w.mins, len: w.len, focus: w.len === 'day' ? w.focus : '', days: w.len === 'day' ? 7 : +w.pdays, start };
 }
-const masterImportCard = () => `<section class="card"><div class="h3" style="margin-bottom:4px">Load your Master file</div><p class="small muted" style="margin:0 0 10px">Import your <b>Exercises Videos zip</b> (with the program file inside) — or the program file on its own. It stays only on this phone.</p><label class="btn soft" style="cursor:pointer">📥 Import zip or program file<input type="file" id="vidImport" hidden></label></section>`;
+const masterImportCard = () => `<section class="card"><div class="h3" style="margin-bottom:4px">Load your Anatoly file</div><p class="small muted" style="margin:0 0 10px">Import your <b>Exercises Videos zip</b> (with the program file inside) — or the program file on its own. It stays only on this phone.</p><label class="btn soft" style="cursor:pointer">📥 Import zip or program file<input type="file" id="vidImport" hidden></label></section>`;
 function wizardHTML() {
   const w = ui.wz || (ui.wz = {});
   const flow = wzFlow(w);
@@ -3259,8 +3256,8 @@ function planScreen() {
   const letter = q => q.session.tag || q.session.title.match(/\b([A-H])\b/)?.[1] || q.session.title[0];
   let out = `<section class="card prog-hero"><div class="row"><span class="eyebrow">${esc(planStatus(p, o))}</span><span class="spacer"></span><button class="link" data-a="wzChange">Change plan</button></div>
     <div class="small muted" style="margin-top:4px">${esc(planLabel(p))}</div>
-    <div class="h2" style="margin:10px 0 2px">${o.rest ? (o.missing ? 'Load your Master file' : 'Rest day 🌿') : esc(o.session.title)}</div>
-    <div class="small muted">${o.rest ? (o.missing ? 'Import your Exercises Videos zip below — the Master program comes inside it.' : 'Recovery is part of the plan. Walk, stretch gently or simply rest.') : o.legacy ? '' : `~${sessionMins(o.session)} min`}</div>
+    <div class="h2" style="margin:10px 0 2px">${o.rest ? (o.missing ? 'Load your Anatoly file' : 'Rest day 🌿') : esc(o.session.title)}</div>
+    <div class="small muted">${o.rest ? (o.missing ? 'Import your Exercises Videos zip below — the Anatoly program comes inside it.' : 'Recovery is part of the plan. Walk, stretch gently or simply rest.') : o.legacy ? '' : `~${sessionMins(o.session)} min`}</div>
     ${!o.rest ? `<button class="btn" style="margin-top:14px" data-a="planStart">${I.play} ${dn ? 'Do it again' : 'Start'}</button>${dn ? '<div class="small" style="margin-top:8px;color:var(--accent-strong);font-weight:600;text-align:center">✓ Done today</div>' : ''}` : ''}
     ${o.st?.fixedLight ? '<div class="small" style="margin-top:10px;color:var(--accent-strong);text-align:center">🌿 Planned lighter week — let your body recover</div>' : canLighten(p, o) ? `<button class="btn ${o.st.light ? 'soft' : 'ghost'}" style="margin-top:8px" data-a="lightWeek">🌿 ${o.st.light ? 'Lighter week is on · tap to undo' : 'Lighter week'}</button>` : ''}</section>
     <div class="weekstrip">${week.map(({ k, o: q }) => `<button class="wsd ${k === t ? 'today' : ''} ${sessionDone(k) ? 'ok' : ''}" ${q && !q.rest ? `data-a="planDay" data-d="${k}"` : ''}><small>${DAY_LETTER[dow(k)]}</small><b>${q && !q.rest ? esc(letter(q)) : '–'}</b>${sessionDone(k) ? '<i>✓</i>' : ''}</button>`).join('')}</div>`;
@@ -3279,11 +3276,11 @@ function planScreen() {
   return out + videoSettingsHTML();
 }
 function videoSettingsHTML() {
-  vKeys().then(ks => { const e = $('.js-vcount'); if (e) { const g = [...ks].filter(k => k.startsWith('gy:')).length; e.textContent = (ks.size ? `${ks.size} videos on this device${g ? ` (${g} gym)` : ''}.` : 'No videos yet — import your Exercises Videos zip.') + (S.customPrograms?.anatoly ? ' Master program ✓' : ''); } });
+  vKeys().then(ks => { const e = $('.js-vcount'); if (e) { const g = [...ks].filter(k => k.startsWith('gy:')).length; e.textContent = (ks.size ? `${ks.size} videos on this device${g ? ` (${g} gym)` : ''}.` : 'No videos yet — import your Exercises Videos zip.') + (S.customPrograms?.anatoly ? ' Anatoly ✓' : ''); } });
   return sectionT('Videos & files') + `<section class="card"><p class="small muted js-vcount" style="margin:0 0 12px">Checking…</p>
     <label class="btn soft" style="cursor:pointer">🎬 Import videos (.zip) or program file<input type="file" id="vidImport" multiple hidden></label>
     <button class="btn ghost" style="margin-top:8px" data-a="progVidClear">Remove videos from this device</button>
-    <p class="small muted" style="margin:12px 0 0">Your zip can contain the folders Bodyweight, Resistance Bands and Gym — plus the Master program file. Everything stays private on this phone.</p></section>`;
+    <p class="small muted" style="margin:12px 0 0">Your zip can contain your Exercises Videos zip (all folders + the Anatoly program inside). Importing again replaces the old videos. Everything stays private on this phone.</p></section>`;
 }
 /* import: program json — on its own or inside the videos zip */
 const _importVideoFiles = importVideoFiles;
@@ -3322,6 +3319,7 @@ importVideoFiles = async function (files) {
         for (const e of all) if (/\.json$/i.test(e.name) && await importProgramJSON(await e.async('string'))) prog++;
         const ents = all.filter(e => VTYPES[(e.name.split('.').pop() || '').toLowerCase()]);
         if (!ents.length) msg('No videos inside ' + f.name);
+        if (ents.length > 50) { msg('Replacing old videos…'); await vClear(); if (window.vcatReset) vcatReset(); }
         for (let i = 0; i < ents.length; i++) {
           const e = ents[i], x = e.name.split('.').pop().toLowerCase();
           const blob = await e.async('blob');
@@ -3333,7 +3331,7 @@ importVideoFiles = async function (files) {
     }
     await flush();
     closeSheet(); S.profile.videosAt = new Date().toISOString(); commit();
-    toast(n ? `${n} exercise videos ready 🎬${prog ? ' · Master ✓' : ''}` : prog ? '🏆 Master program loaded ✓' : 'No videos found — pick Exercises_Videos_Master.zip');
+    toast(n ? `${n} exercise videos ready 🎬${prog ? ' · Anatoly ✓' : ''}` : prog ? '🏆 Anatoly program loaded ✓' : 'No videos found — pick RESET Exercises Videos.zip');
   } catch (e) {
     console.warn(e);
     openSheet('Import failed', `<p class="small">${esc(String(e && (e.message || e.name) || e))}</p><p class="small muted">Send Claude a screenshot of this message.</p>`);
@@ -3345,7 +3343,7 @@ HOME_RENDER.program = () => {
   const p = curPlan();
   if (!p) return `<section class="card prog-home"><button class="feature" data-a="go" data-to="health/workout"><span class="ic" style="background:var(--accent-soft);font-size:24px">🏋️</span><span class="body"><span class="h3">Choose your workout plan</span><span class="small muted">Home, gym or personalized — pick once, then today’s workout shows here.</span></span></button></section>`;
   const t = TODAY(), o = planOn(p, t), dn = sessionDone(t);
-  if (o.rest) { let nx = null; for (let i = 1; i <= 7 && !nx; i++) { const q = planOn(p, addD(t, i)); if (q && !q.rest) nx = q.session.title; } return `<section class="card prog-home rest"><div class="row"><span class="pic">🌿</span><div class="body" style="flex:1"><div class="eyebrow">${o.weeks > 1 ? `Week ${o.week}/${o.weeks}` : 'Today'}</div><div class="h3">${o.missing ? 'Load your Master file' : 'Rest day'}</div><div class="small muted">${o.missing ? 'Workout Planner › Import your videos zip' : nx ? 'Next: ' + esc(nx) : 'Recover and enjoy.'}</div></div></div></section>`; }
+  if (o.rest) { let nx = null; for (let i = 1; i <= 7 && !nx; i++) { const q = planOn(p, addD(t, i)); if (q && !q.rest) nx = q.session.title; } return `<section class="card prog-home rest"><div class="row"><span class="pic">🌿</span><div class="body" style="flex:1"><div class="eyebrow">${o.weeks > 1 ? `Week ${o.week}/${o.weeks}` : 'Today'}</div><div class="h3">${o.missing ? 'Load your Anatoly file' : 'Rest day'}</div><div class="small muted">${o.missing ? 'Workout Planner › Import your videos zip' : nx ? 'Next: ' + esc(nx) : 'Recover and enjoy.'}</div></div></div></section>`; }
   const s = o.session, items = s.items || [];
   return `<section class="card prog-home"><div class="row" style="align-items:flex-start"><div class="body" style="flex:1"><div class="eyebrow">Today’s workout${o.weeks > 1 ? ` · Week ${o.week}/${o.weeks}` : ''}</div><div class="h2" style="margin:4px 0 2px">${esc(s.title)}</div><div class="small muted">${o.legacy ? '' : `${items.length} exercises · ~${sessionMins(s)} min`}</div></div>${dn ? '<span class="tag">✓ Done</span>' : ''}</div>
     ${items.length ? `<div class="thumbrow">${items.slice(0, 4).map(e => evbox(e, 'vthumb sm', 0)).join('')}<button class="more" data-a="go" data-to="health/workout">${items.length > 4 ? '+' + (items.length - 4) : '›'}</button></div>` : ''}
@@ -3480,7 +3478,7 @@ hMeals = function () {
     const days = Array.from({ length: 7 }, (_, i) => addD(mon, i));
     const n = days.reduce((a, d) => a + MP_SLOTS.filter(([s]) => (S.mealPlan[d] || {})[s]).length, 0);
     return h + `<section class="card" style="padding:10px 14px"><div class="cal-head" style="margin:0"><button class="iconbtn" data-a="mpWeek" data-v="-7" aria-label="Previous week">${I.left}</button><div class="h3">${thisMon === mon ? 'This week' : mon === addD(thisMon, 7) ? 'Next week' : fmt(mon, { day: 'numeric', month: 'short' }) + ' – ' + fmt(days[6], { day: 'numeric', month: 'short' })}</div><button class="iconbtn" data-a="mpWeek" data-v="7" aria-label="Next week">${I.right}</button></div></section>`
-      + (ready ? listCard(days.map(d => { const p = S.mealPlan[d] || {}; return `<div class="dayplan ${d === t ? 'today' : ''}"><div class="dl">${fmt(d, { weekday: 'short' })}<small>${pd(d).getDate()}</small></div><div>${MP_SLOTS.map(([s, l]) => mpSelect(d, s, l, p[s] || '')).join('')}</div></div>`; }).join(''))
+      + (ready ? listCard(days.map(d => { const p = S.mealPlan[d] || {}; return `<div class="dayplan ${d === t ? 'today' : ''}"><div class="dl">${fmt(d, { weekday: 'short' })}<small>${pd(d).getDate()}</small></div><div>${MP_SLOTS.map(([s, l]) => `<div class="mprow">${mpSelect(d, s, l, p[s] || '')}<button class="mpview" data-a="mpView" data-d="${d}" data-s="${s}" aria-label="Open recipe" ${p[s] ? '' : 'disabled'}>📖</button></div>`).join('')}</div></div>`; }).join(''))
         : `<section class="card">${emptyState('🍲', 'Loading recipes…')}</section>`)
       + `<button class="btn" data-a="mpShop" data-w="${mon}" style="margin-bottom:8px">${I.cart} Add this week to Shopping${n ? ` · ${n} meals` : ''}</button>`
       + `<p class="small muted" style="text-align:center">D = Dieta recipes · R = RESET Kitchen. Pick your meals, then send the whole week to Shopping — amounts are added up for you.</p>`;
@@ -3531,12 +3529,160 @@ function hydrateDietArt(el) { if (!window.RK_ART || !window.DIET_DATA) return; c
 new MutationObserver(() => $$('[data-dtart]:not([data-done])').forEach(hydrateDietArt)).observe(document.body, { childList: true, subtree: true });
 Object.assign(A, {
   mpShop(el) { addWeekToShopping(el.dataset.w); },
+  mpView(el) {
+    const t = (S.mealPlan[el.dataset.d] || {})[el.dataset.s]; if (!t) return toast('Choose a meal first');
+    const di = (window.DIET_DATA || []).findIndex(r => r.title === t); if (di >= 0) return dietOpen(di);
+    const ri = (window.RK_DATA || []).findIndex(r => r.title === t); if (ri >= 0) return rkOpen(ri);
+    toast('That meal has no saved recipe');
+  },
   shopClearAll() { S.shopping = []; commit(); },
   dtCat(el) { ui.dtCat = el.dataset.v; render(); },
   dtTag(el) { ui.dtTag = ui.dtTag === el.dataset.v ? '' : el.dataset.v; render(); },
   dtOpen(el) { dietOpen(+el.dataset.i); },
 });
-SAVERS.mplan = (el, [d, slot]) => { const m = S.mealPlan[d] = S.mealPlan[d] || {}; m[slot] = el.value; el.classList.toggle('set', !!el.value); };
+SAVERS.mplan = (el, [d, slot]) => { const m = S.mealPlan[d] = S.mealPlan[d] || {}; m[slot] = el.value; el.classList.toggle('set', !!el.value); const b = el.parentElement?.querySelector('.mpview'); if (b) b.disabled = !el.value; };
+
+/* =========================================================
+   v14 — fresh start · own videos only · Workout & Nutrition tabs · cleaner Home
+   ========================================================= */
+window.VALIAS = {"back & forth squat":"back and forth squat","back plank & kick":"back plank and kick","calf & ham stretch":"calf and ham stretch","push-up":"push-ups","reclined cobbler's pose":"reclined cobblers pose","squat & knee kick":"squat and knee kick","squat & reach":"squat and reach","arnold press":"dumbbell arnold press","bent-over dumbbell reverse fly":"dumbbell bent over reverse fly","decline dumbbell press":"dumbbell decline bench press","incline dumbbell press":"dumbbell incline bench press","dumbbell lateral raise":"dumbbell lateral raises","barbell bent-over row":"dumbbell bent over row","one-arm dumbbell row":"dumbbell one arm row","hammer curl":"dumbbell hammer curl","incline dumbbell fly":"dumbbell incline fly","single-leg dumbbell calf raise":"dumbbell single leg calf raise","seated calf raise":"dumbbell seated calf raises","incline dumbbell curl":"dumbbell incline curl","seated dumbbell shoulder press":"dumbbell wide shoulder press","chin-up":"chin-ups","pull-up":"pull-ups","hack squat machine":"smith hack squat","belt squat machine":"machine belt squat","lying leg curl machine":"machine kneeling leg curl","standing single-leg curl machine":"standing single leg curl machine","nordic hamstring curl":"assisted nordic hamstring curl","sumo deadlift":"barbell sumo deadlift","conventional barbell deadlift":"barbell deadlift","back extension":"back extension 45 degree","standing calf raise machine":"machine standing calf raise","incline barbell bench press":"barbell incline bench press","decline barbell bench press":"barbell decline bench press","incline machine chest press":"machine incline chest press","chest dip":"assisted chest dip machine","lat pulldown":"lat pulldown wide grip","close-grip lat pulldown":"cable close grip lat pulldown","straight-arm cable pulldown":"straight arm cable pulldown","machine row":"machine chest supported row overhand","inverted row":"smith inverted row","barbell shrug back":"barbell shrug","standing barbell overhead press":"barbell behind the neck press","preacher curl machine":"machine preacher curl","concentration curl":"dumbbell concentration curl","close-grip bench press":"barbell close grip bench press","squat & press":"squat and press","squat & reverse fly":"squat and reverse fly"};
+/* video categories (folder of each video in the zip) — kept on this device */
+const VCAT_KEY = 'reset-vcat';
+let VCAT = (() => { try { return JSON.parse(localStorage.getItem(VCAT_KEY)) || {}; } catch (e) { return {}; } })(), _vcT = null;
+function vcatAdd(k, folder, name) { VCAT[k] = [folder, name]; clearTimeout(_vcT); _vcT = setTimeout(() => { try { localStorage.setItem(VCAT_KEY, JSON.stringify(VCAT)); } catch (e) { } }, 300); }
+function vcatReset() { VCAT = {}; try { localStorage.removeItem(VCAT_KEY); } catch (e) { } }
+const vcatIn = folders => Object.entries(VCAT).filter(([, [f]]) => folders.includes(f)).map(([k, [f, n]]) => ({ k, f, n })).sort((a, b) => a.n.localeCompare(b.n));
+const VFOLDER_IC = { 'Gym Machines': '⚙️', 'Gym Free Weights': '🏋️', 'Bodyweight': '🧍', 'Calisthenics': '🤸', 'Resistance Bands': '➰', 'HIIT and Cardio': '🔥', 'Yoga': '🧘', 'Mobility and Stretch': '🙆', 'Chair Soft': '🪑' };
+const W_FOLDERS = ['Gym Machines', 'Gym Free Weights', 'Bodyweight', 'Calisthenics', 'Resistance Bands', 'HIIT and Cardio'];
+const M_FOLDERS = ['Mobility and Stretch', 'Yoga', 'Chair Soft'];
+
+/* fresh start: everything back to zero (asked for in v14) */
+(function v14migrate() {
+  if ((S.v || 13) < 14) {
+    localStorage.setItem(KEY, JSON.stringify({ v: 7, created: TODAY() }));
+    S = load(); S.habits = []; S.lifts = []; S.customPrograms = {}; S.v = 14; save();
+  }
+})();
+
+/* old stock photos are gone: only your own videos */
+needMedia = function () { return false; };
+exImg = function (id, cls = '') { return id && String(id).startsWith('vk:') ? `<div class="pl-vid runvid ${cls}" data-vk="${esc(String(id).slice(3))}" data-live="1" data-ph="🎬"></div>` : ''; };
+
+/* tabs: Profile lives behind the gear icon */
+TABS.splice(0, TABS.length, ['home', 'Home', I.home], ['plan', 'To do', I.plan], ['workout', 'Workout', I.dumbbell], ['nutrition', 'Nutrition', I.apple], ['growth', 'Growth', I.growth], ['progress', 'Progress', I.progress]);
+const W_SUBS = ['workout', 'mobility'], N_SUBS = ['meals', 'nutrition', 'fasting', 'water'];
+const _healthScreen = SCREENS.health;
+const _modHead = modHead;
+modHead = function (key, title, back, tabs) { if (back === 'health') back = W_SUBS.includes(key) ? 'workout' : 'nutrition'; return _modHead(key, title, back, tabs); };
+SCREENS.health = r => {
+  const map = { move: 'movement', mood: 'wellness', food: 'nutrition' }, sub = map[r.sub] || r.sub;
+  const tab = W_SUBS.includes(sub) ? 'workout' : N_SUBS.includes(sub) ? 'nutrition' : '';
+  if (tab) { location.replace('#/' + tab + '/' + sub + (r.id ? '/' + r.id : '')); return ''; }
+  if (sub) return _healthScreen(r);
+  location.replace('#/workout'); return '';
+};
+const tileSub = (id, t) => { try { return HEALTH_MODS[id][2](t); } catch (e) { return ''; } };
+SCREENS.workout = r => {
+  if (r.sub === 'workout') return hWorkout(r);
+  if (r.sub === 'mobility') return hMobility(r);
+  const n = vcatIn(W_FOLDERS).length, m = vcatIn(M_FOLDERS).length;
+  return `${WAVES}${appHead()}<h1 class="title">Workout</h1><p class="hub-sub">Train with your own videos.</p>
+  ${hubTiles([['workout/workout', 'Workout Planner', I.dumbbell, n ? `Gym · Home · ${n} exercises` : 'Gym · Home'], ['workout/mobility', 'Mobility & Flexibility', I.stretch, m ? `Stretch · Yoga · Chair · ${m}` : 'Stretch · Yoga · Chair']])}
+  ${n + m ? '' : `<section class="card">${emptyState('🎬', 'No videos on this phone yet.<br><button class="link" data-a="goImport">Import RESET Exercises Videos.zip</button>')}</section>`}`;
+};
+SCREENS.nutrition = r => {
+  const fn = { meals: hMeals, nutrition: hNutrition, fasting: hFasting, water: hWater }[r.sub];
+  if (fn) return fn(r);
+  const t = TODAY();
+  return `${WAVES}${appHead()}<h1 class="title">Nutrition</h1><p class="hub-sub">Eat well, plan ahead.</p>
+  ${hubTiles(N_SUBS.map(id => ['nutrition/' + id, HEALTH_MODS[id][0], HEALTH_MODS[id][1](), tileSub(id, t)]))}`;
+};
+
+/* video library (search + categories) */
+function vLibrary(folders) {
+  const all = vcatIn(folders);
+  if (!all.length) return `<section class="card">${emptyState('🎬', 'No videos yet.<br><button class="link" data-a="goImport">Import RESET Exercises Videos.zip</button>')}</section>`;
+  const cat = folders.includes(ui.vcat) ? ui.vcat : '', list = all.filter(x => !cat || x.f === cat);
+  return `<input class="input js-vsearch" type="search" placeholder="Search ${all.length} exercises" autocomplete="off" style="margin:0 0 10px">
+  <div class="chips" style="margin:0 0 10px"><button class="chip ${cat ? '' : 'on'}" data-a="vCat" data-v="">All</button>${folders.filter(f => all.some(x => x.f === f)).map(f => `<button class="chip ${cat === f ? 'on' : ''}" data-a="vCat" data-v="${f}">${VFOLDER_IC[f] || ''} ${f} · ${all.filter(x => x.f === f).length}</button>`).join('')}</div>
+  <div class="js-vlist">${listCard(list.map(x => `<button class="nrow" data-a="exInfo" data-n="${esc(x.n)}" data-v="${esc(x.k)}" data-s="${esc(x.n.toLowerCase())}"><span class="ni" style="font-size:20px">${VFOLDER_IC[x.f] || '🎬'}</span><span class="body"><span class="t">${esc(x.n)}</span>${cat ? '' : `<span class="m">${x.f}</span>`}</span><span class="chev">${I.right}</span></button>`).join(''))}</div>`;
+}
+A.goImport = () => { ui.mt.workout = 'program'; go('workout/workout'); setTimeout(() => $('#vidImport')?.closest('section')?.scrollIntoView({ behavior: 'smooth' }), 300); };
+A.vCat = el => { ui.vcat = el.dataset.v; render(); };
+document.addEventListener('input', e => { if (e.target.classList?.contains('js-vsearch')) { const q = e.target.value.trim().toLowerCase(); $$('.js-vlist [data-s]').forEach(b => { b.style.display = !q || b.dataset.s.includes(q) ? '' : 'none'; }); } });
+if (!A.exInfo) A.exInfo = el => exSheet(el.dataset.n, el.dataset.v);
+
+/* Workout Planner: My Plan · Library · Progress */
+hWorkout = function () {
+  const [h, tab] = modHead('workout', 'Workout Planner', 'health', [['program', 'My Plan'], ['library', 'Library'], ['progress', 'Progress']]);
+  if (tab === 'program') return h + planScreen();
+  if (tab === 'library') return h + vLibrary(W_FOLDERS);
+  const t = TODAY(), weeks = 8, mon = addD(t, -((dow(t) + 6) % 7) - (weeks - 1) * 7);
+  const wk = Array.from({ length: weeks }, (_, i) => { const s = addD(mon, i * 7), e = addD(s, 6); return S.workoutLog.filter(l => l.date >= s && l.date <= e).length; });
+  const recent = [...S.workoutLog].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+  return h + `<div class="grid2"><div class="card stat" style="margin:0"><div class="v">${S.workoutLog.length}</div><div class="k">Workouts done</div></div><div class="card stat" style="margin:0"><div class="v">${sum(S.workoutLog.map(l => l.mins))}<small> min</small></div><div class="k">Training time</div></div></div>
+    <section class="card"><div class="card-head"><span class="eyebrow">Sessions per week</span></div>${bars(wk, wk.map((_, i) => i === weeks - 1 ? 'Now' : `-${weeks - 1 - i}w`), { color: 'var(--accent)' })}</section>
+    ${recent.length ? sectionT('Recent') + listCard(recent.map(l => `<div class="item"><span style="font-size:22px">💪</span><div class="body"><div class="t">${esc(l.name)}</div><div class="m">${relDay(l.date)} · ${l.mins} min</div></div></div>`).join('')) : `<section class="card">${emptyState('💪', 'Your finished workouts show up here.')}</section>`}`;
+};
+
+/* Mobility & Flexibility: routines built from your own videos */
+const MOB_V = [
+  { id: 'mv-stretch', name: 'Stretch & Mobility', ic: '🙆', folders: ['Mobility and Stretch'], n: 12, secs: 40 },
+  { id: 'mv-back', name: 'Lower Back Care', ic: '🛡️', folders: ['Mobility and Stretch', 'Yoga', 'Bodyweight'], re: /back|spin|lumbar|\bcat\b|\bcow\b|child|bird dog|bridge|cobra|sphinx|superman|knees? to chest|pigeon|hip flexor|wind.relieving|puppy/i, n: 10, secs: 45 },
+  { id: 'mv-yoga', name: 'Yoga Flow', ic: '🧘', folders: ['Yoga'], n: 14, secs: 50 },
+  { id: 'mv-neck', name: 'Neck & Shoulders', ic: '💆', folders: ['Mobility and Stretch'], re: /neck|shoulder|arm|wrist|chest|deltoid|tricep|eagle|upper back|cactus|wiper/i, n: 8, secs: 40 },
+  { id: 'mv-chair', name: 'Chair Soft Workout', ic: '🪑', folders: ['Chair Soft'], n: 14, secs: 45 },
+];
+function mobPick(r, seed) {
+  let pool = vcatIn(r.folders); if (r.re) pool = pool.filter(x => r.re.test(x.n));
+  const a = [...pool]; let s = Math.abs(seed) % 233280 || 7;
+  for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, r.n);
+}
+const mobSeed = r => dayNum(TODAY()) * 31 + r.id.length * 7 + (ui.mobShuffle || 0);
+function startMobV(id) {
+  const r = MOB_V.find(x => x.id === id), picks = mobPick(r, mobSeed(r));
+  if (!picks.length) return toast('Import your videos first (Workout Planner → My Plan)');
+  runSteps({ label: r.ic + ' ' + r.name, steps: picks.map(x => ({ title: x.n, secs: r.secs, note: '', img: 'vk:' + x.k })), auto: true,
+    onFinish: m => { const mins = Math.max(m, 1); S.mobilityLog.push({ id: uid(), date: TODAY(), rid: r.id, name: r.name, mins }); S.moves.push({ id: uid(), date: TODAY(), type: 'stretch', mins, label: r.name }); } });
+}
+A.mobV = el => startMobV(el.dataset.id);
+A.mobShuffle = () => { ui.mobShuffle = (ui.mobShuffle || 0) + 1; render(); toast('New exercises picked'); };
+hMobility = function () {
+  const [h, tab] = modHead('mobility', 'Mobility & Flexibility', 'health', [['routines', 'Routines'], ['library', 'Library'], ['progress', 'Progress']]);
+  const t = TODAY();
+  if (tab === 'library') return h + vLibrary(M_FOLDERS);
+  if (tab === 'routines') {
+    if (!vcatIn(M_FOLDERS).length) return h + `<section class="card">${emptyState('🎬', 'Routines are built from your videos.<br><button class="link" data-a="goImport">Import RESET Exercises Videos.zip</button>')}</section>`;
+    return h + listCard(MOB_V.map(r => { const c = mobPick(r, mobSeed(r)).length; return c ? nrow(`<span style="font-size:20px">${r.ic}</span>`, r.name, `${Math.max(1, Math.round(c * r.secs / 60))} min · ${c} exercises`, `data-a="mobV" data-id="${r.id}"`, I.play) : ''; }).join(''))
+      + `<button class="btn ghost" style="margin-top:4px" data-a="mobShuffle">🔀 Pick different exercises</button>`;
+  }
+  const weeks = 8, mon = addD(t, -((dow(t) + 6) % 7) - (weeks - 1) * 7);
+  const wk = Array.from({ length: weeks }, (_, i) => { const s = addD(mon, i * 7), e = addD(s, 6); return sum(S.mobilityLog.filter(l => l.date >= s && l.date <= e).map(l => l.mins)); });
+  let st = 0, k = S.mobilityLog.some(l => l.date === t) ? t : addD(t, -1); while (S.mobilityLog.some(l => l.date === k)) { st++; k = addD(k, -1); }
+  return h + `<div class="grid2"><div class="card stat" style="margin:0"><div class="v">${S.mobilityLog.length}</div><div class="k">Sessions</div></div><div class="card stat" style="margin:0"><div class="v">🔥 ${st}</div><div class="k">Day streak</div></div></div>
+    <section class="card"><div class="card-head"><span class="eyebrow">Minutes per week</span></div>${bars(wk, wk.map((_, i) => i === weeks - 1 ? 'Now' : `-${weeks - 1 - i}w`), { color: 'var(--accent)' })}</section>`;
+};
+
+/* Home: smaller workout card, habits as a checklist, no routine / recipe / reading cards */
+HOME_RENDER.program = () => {
+  const p = curPlan();
+  if (!p) return `<section class="card wk-mini"><div class="body"><div class="eyebrow">Today’s workout</div><div class="h3">Choose your plan</div></div><button class="playc" data-a="go" data-to="workout/workout" aria-label="Choose plan">${I.right}</button></section>`;
+  const t = TODAY(), o = planOn(p, t), dn = sessionDone(t);
+  const title = o.rest ? (o.missing ? 'Load your Anatoly file' : 'Rest day 🌿') : (o.session?.title || 'Workout');
+  return `<section class="card wk-mini"><div class="body"><div class="eyebrow">Today’s workout${dn ? ' · done ✓' : ''}</div><div class="h3">${esc(title)}</div></div>${o.rest ? '' : `<button class="playc" data-a="planStart" aria-label="Start workout">${I.play}</button>`}</section>`;
+};
+HOME_RENDER.habits = () => {
+  const t = TODAY(), hs = habitsFor(t);
+  return `<section class="card"><div class="card-head"><span class="eyebrow">Today’s habits</span><button class="link" data-a="plan" data-seg="habits">Manage</button></div>
+  ${hs.length ? `<div class="hlist">${hs.map(h => { const on = isDone(h, t), lbl = hCountLabel(h, t); return `<button class="hrow ${on ? 'on' : ''}" data-a="habit" data-id="${h.id}" data-d="${t}"><span class="hck">${on ? '✓' : ''}</span><span class="t">${esc(h.title)}</span>${lbl ? `<span class="s">${lbl}</span>` : ''}</button>`; }).join('')}</div>`
+    : emptyState('🌱', `No habits yet.<br><button class="link" data-a="newHabit">Create your first habit</button>`)}</section>`;
+};
+['routine', 'recipe', 'reading'].forEach(k => { delete HOME_CARDS[k]; delete HOME_RENDER[k]; });
+for (let i = DEFAULT_HOME.length - 1; i >= 0; i--) if (!HOME_CARDS[DEFAULT_HOME[i][0]]) DEFAULT_HOME.splice(i, 1);
+if (!DEFAULT_HOME.some(x => x[0] === 'program')) DEFAULT_HOME.splice(2, 0, ['program', 1]);
+{ const i = SCORE_PARTS.findIndex(x => x[0] === 'routine'); if (i >= 0) SCORE_PARTS.splice(i, 1); }
+if (Array.isArray(S.profile.home)) S.profile.home = S.profile.home.filter(x => HOME_CARDS[x[0]]);
 
 /* ---------- day rollover: refresh when the date changes ---------- */
 let lastDay = TODAY();
