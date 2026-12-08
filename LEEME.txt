@@ -12,6 +12,14 @@ RESET DATA (no va en GitHub)
 - En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
 - Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
 
+NOVEDADES v17.5 (revisión completa)
+- Rutinas de recuperación y Mobility: nunca 2 variantes del mismo ejercicio (máx. 1 plank).
+- Stretch / Mobility / Yoga / Neck / Lower Back: cero ejercicios de silla (solo en "Chair Soft").
+- Gym: solo máquinas, cables, Smith, barra y mancuernas; calentamiento con 5 min de cardio en máquina y estiramiento completo al final.
+- Cambiar Gym/Home/Both en el asistente reinicia el plan de la semana.
+- "Move to tomorrow" no aparece en días de recuperación.
+- Anatoly: los 53 ejercicios tienen video (12 nombres enlazados al video equivalente).
+
 NOVEDADES v17.4
 - GYM = MÁQUINAS: los días de gym usan solo máquinas, poleas, Smith, barra y mancuernas. Nada de silla, bandas, peso corporal, flexiones ni planks.
 - Cada día de gym: calentamiento 5 min en máquina de cardio + movilidad, rutina de máquinas, y estiramiento completo al final (6 estiramientos reales).
