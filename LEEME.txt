@@ -1,4 +1,4 @@
-RESET v17 — cómo subirla a GitHub
+RESET v18 — cómo subirla a GitHub
 ================================
 1. Sube TODOS los archivos de este zip (13 archivos), sueltos en la raíz, sin carpetas.
    Si ya existen, GitHub los reemplaza (no hace falta borrar nada):
@@ -11,6 +11,16 @@ RESET DATA (no va en GitHub)
 - Usa "RESET DATA.zip": 698 videos ordenados + el programa Anatoly. Un solo zip para todo.
 - En la app: Workout → Workout Planner → My Plan → abajo "Import videos (.zip)".
 - Al importar se borran los videos viejos y se guardan los nuevos. Todo queda solo en tu teléfono.
+
+NOVEDADES v18
+- Supersets en el gym: nueva pregunta en "Build my routine" (después de "Supersets?"):
+  Machine + Machine (misma zona), Machine + Dumbbells o Machine + Bodyweight (de pie, sin colchoneta).
+  El primer ejercicio siempre es de máquina; el segundo se hace al lado. En el gym siempre son parejas de 2.
+- En My Plan puedes cambiar el tipo de superset sin rehacer la rutina (tarjeta "Gym supersets").
+- Calentamiento según el día: tren superior = hombros, pecho, espalda y brazos; tren inferior = cadera,
+  piernas, rodillas; full body = 5 movimientos, uno por zona. Todo de pie, sin colchoneta.
+  El cardio de 5 min también cambia: remo/elíptica (superior), bici/stepper/caminadora (inferior).
+- Los estiramientos en el suelo quedan solo para el final (cool-down).
 
 NOVEDADES v17.5 (revisión completa)
 - Rutinas de recuperación y Mobility: nunca 2 variantes del mismo ejercicio (máx. 1 plank).

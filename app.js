@@ -3731,11 +3731,18 @@ const PREF = { gym: { machine: 3.5, cable: 3, smith: 2, barbell: 2, dumbbell: 2 
 const eqSet = (place, equip) => place === 'gym' ? new Set(['machine', 'cable', 'smith', 'barbell', 'dumbbell']) : new Set(['body', ...(equip || [])]);
 const HOLD = /plank|hold|wall sit|hollow|front lever|v-sit|bird dog|superman|swimmer|ski sit/i;
 
+/* gym supersets: first exercise on a machine, second right next to it */
+const EQ_MACH = new Set(['machine', 'cable', 'smith']);
+const SSX_NAME = { mm: 'Machine + Machine', md: 'Machine + Dumbbells', mb: 'Machine + Bodyweight' };
+const STAND_BW = new Set(['Squats', 'Lunges', 'Rear Lunges', 'Heisman Lunges', 'Back and Forth Squat', 'Squat and Reach', 'Toe Touch Squat', 'Bouncing Squat', 'Bulgarian Squat', 'Wall Sit', 'Ski Sit', 'Single Calf Raises', 'Air Row', 'Incline Push-Ups', 'Tricep Dips']);
+const xRegion = m => m === 'LB' || m === 'core' || m === 'full' || m === 'lowback' ? '*' : LEGS.has(m) ? 'L' : 'U';
+const REGION_M = { U: ['chest', 'back', 'shoulders', 'biceps', 'triceps'], L: ['quads', 'hamstrings', 'glutes', 'calves'] };
 function xPick(m, p, ctx, avoid = new Set()) {
   let pool = m === 'LB' ? XC.filter(x => x.fl.includes('b') && (x.kind === 'strength' || x.kind === 'core'))
     : XC.filter(x => (x.kind === 'strength' || x.kind === 'core') && x.m === m && (p === '*' || x.p === p));
   pool = pool.filter(x => ctx.eq.has(x.e));
-  if (ctx.place === 'gym') pool = pool.filter(x => !/push-?up|plank/i.test(x.n));
+  if (ctx.stand) pool = pool.filter(x => STAND_BW.has(x.n));
+  else if (ctx.place === 'gym') pool = pool.filter(x => !/push-?up|plank/i.test(x.n));
   if (ctx.main && ctx.place === 'gym' && pool.some(x => x.e !== 'body' && x.e !== 'band')) pool = pool.filter(x => x.e !== 'body' && x.e !== 'band');
   if (ctx.back) pool = pool.filter(x => !x.fl.includes('x'));
   if (ctx.easy) pool = pool.filter(x => !x.fl.includes('a'));
@@ -3747,8 +3754,9 @@ function xPick(m, p, ctx, avoid = new Set()) {
   let t = ctx.rand() * tot; for (let i = 0; i < fresh.length; i++) { t -= w[i]; if (t <= 0) return fresh[i]; } return fresh[fresh.length - 1];
 }
 function xAlts(x, ctx) {
-  let pool = XC.filter(y => y.k !== x.k && y.m === x.m && y.p === x.p && ctx.eq.has(y.e) && (!ctx.back || !y.fl.includes('x')));
-  if (!pool.length) pool = XC.filter(y => y.k !== x.k && y.m === x.m && (y.kind === 'strength' || y.kind === 'core') && ctx.eq.has(y.e));
+  const okA = y => ctx.eq.has(y.e) && (!ctx.stand || STAND_BW.has(y.n)) && (ctx.stand || ctx.place !== 'gym' || !/push-?up|plank/i.test(y.n));
+  let pool = XC.filter(y => y.k !== x.k && y.m === x.m && y.p === x.p && okA(y) && (!ctx.back || !y.fl.includes('x')));
+  if (!pool.length) pool = XC.filter(y => y.k !== x.k && y.m === x.m && (y.kind === 'strength' || y.kind === 'core') && okA(y) && (!ctx.back || !y.fl.includes('x')));
   const r = rng(hashS(x.k)), sc = y => (ctx.pref[y.e] || 1) + (y.e !== x.e ? .5 : 0) + r();
   return pool.map(y => [sc(y), y]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, y]) => ({ n: y.n, v: y.k }));
 }
@@ -3765,6 +3773,30 @@ function xDose(goal, x, main, ctx) {
 }
 const timedEx = x => ({ n: x.n, v: x.k });
 const RX_WARM = /circle|rotation|roll|swing|march|twist|inchworm|reach|opener|wiper|cactus/i, RX_COOL = /stretch|fold|pigeon|child|bend|hurdler|lumbar|neck/i;
+/* warm-up = the muscles you are about to train, all standing — no mat, works anywhere in the gym */
+const WARM_Z = {
+  sh: ['Forward Arm Circles', 'Backward Arm Circles', 'Backward Shoulder Circles', 'Extended Arm Circles', 'Opposite Arm Circles'],
+  ch: ['Shoulder Opener', 'Standing Chest Stretch'],
+  bk: ['Upper Back Stretch', 'Rotation Resistance'],
+  ar: ['Wrist Circles', 'Tricep Stretch', 'Deltoid Stretch'],
+  tr: ['Standing Torso Twist'],
+  hip: ['Hip Circles'],
+  kn: ['Knee Circles', 'Ankle Twist'],
+  lg: ['Squats', 'Lunges', 'Rear Lunges', 'Squat and Reach'],
+  ham: ['Butt Kicks', 'High Knees', 'Step Touch'],
+};
+const WARM_ORDER = { U: ['sh', 'ch', 'bk', 'ar', 'tr'], L: ['hip', 'lg', 'kn', 'ham', 'tr'], F: ['sh', 'ch', 'tr', 'hip', 'lg'] };
+function xZone(items) { let u = 0, l = 0; items.forEach(it => { const x = XC.find(y => y.k === it.v); if (!x) return; const g = xRegion(x.m); if (g === 'U') u++; else if (g === 'L') l++; }); return !l && !u ? 'F' : !l ? 'U' : !u ? 'L' : u / (u + l) >= .75 ? 'U' : l / (u + l) >= .75 ? 'L' : 'F'; }
+function xWarm(zone, n, r, back) {
+  const out = []; for (const z of WARM_ZONE_LIST(zone)) { if (out.length >= n) break; const opts = shuffleS(WARM_Z[z].map(nm => XC.find(x => x.n === nm && x.e !== 'chair')).filter(x => x && (!back || !x.fl.includes('x'))), r); if (opts[0]) out.push(opts[0]); }
+  return out;
+}
+const WARM_ZONE_LIST = zone => WARM_ORDER[zone] || WARM_ORDER.F;
+function xWarmCardio(zone, r, back) {
+  const names = zone === 'U' ? ['Rowing Machine', 'Elliptical Trainer'] : zone === 'L' ? ['Recumbent Bike', 'Stepper Machine', 'Treadmill Brisk Incline Walking'] : ['Elliptical Trainer', 'Rowing Machine', 'Air Bike'];
+  const pool = names.filter(nm => !(back && nm === 'Rowing Machine')).map(nm => XC.find(x => x.n === nm)).filter(Boolean);
+  return shuffleS(pool, r)[0] || null;
+}
 function xFill(kind, rx, n, r, back) {
   let pool = XC.filter(x => x.kind === kind && x.e !== 'chair' && (!rx || rx.test(x.n)));
   if (back) pool = pool.filter(x => !x.fl.includes('x') && !/jump|burpee|tuck|frog|hop/i.test(x.n));
@@ -3785,29 +3817,54 @@ function xSession(p, tk, mins, ctx, di) {
   if (nLB > 1) slots.splice(Math.min(6, slots.length), 0, 'LB');
   const FOC = { arms: di % 2 ? 'triceps:ext' : 'biceps:curl', glutes: 'glutes:glute', abs: 'core:*', shoulders: 'shoulders:raise', back: 'back:hpull' };
   (p.focus || []).forEach(f => FOC[f] && slots.push(FOC[f]));
-  const items = [], avoid = new Set(); ctx.fams = new Set();
+  const gymSS = ss && ctx.place === 'gym', ssx = SSX_NAME[p.ssx] ? p.ssx : 'md', solo = goal === 'build' ? 1 : 0;
+  if (gymSS) { const rest = slots.slice(solo), ord = slots.slice(0, solo); const R = t => xRegion(t.split(':')[0]); while (rest.length) { const a = rest.shift(); ord.push(a); if (!rest.length) break; let j = rest.findIndex(b => b !== 'LB' && (R(a) === '*' || R(b) === '*' || R(a) === R(b))); if (j < 0) j = rest.findIndex(b => b !== 'LB'); if (j < 0) continue; ord.push(rest.splice(j, 1)[0]); } slots = ord; }
+  const items = [], avoid = new Set(); ctx.fams = new Set(); let leadM = null;
   slots.forEach((s, i) => {
-    ctx.main = i === 0 || (goal === 'build' && i < 2);
+    const role = !gymSS ? '' : i < solo ? 'solo' : (i - solo) % 2 === 0 ? 'lead' : 'partner', grp = !gymSS ? 0 : i < solo ? 0 : solo + Math.floor((i - solo) / 2);
+    ctx.main = role !== 'partner' && (i === 0 || (goal === 'build' && i < 2));
     const [m, pp] = s === 'LB' ? ['LB', '*'] : s.split(':');
-    const x = xPick(m, pp || '*', ctx, avoid); if (!x) return;
+    let x = null; const eq0 = ctx.eq;
+    if (role === 'lead' || role === 'partner') {
+      if (role === 'lead') leadM = null;
+      ctx.eq = role === 'lead' || ssx === 'mm' ? EQ_MACH : ssx === 'md' ? new Set(['dumbbell']) : new Set(['body']);
+      ctx.stand = role === 'partner' && ssx === 'mb';
+      const reg = role === 'partner' && leadM ? xRegion(leadM) : xRegion(m);
+      if (role !== 'partner' || !leadM || ssx !== 'mm' || xRegion(m) === '*' || reg === '*' || xRegion(m) === reg) x = xPick(m, pp || '*', ctx, avoid);
+      if (!x && role === 'partner' && m !== 'LB') { const r0 = rng(hashS(ctx.seed + '|' + i)); const tryM = [...(REGION_M[reg === '*' ? xRegion(m) : reg] || []), 'core']; for (const mm of shuffleS(tryM, r0)) { x = xPick(mm, '*', ctx, avoid); if (x) break; } }
+      if (!x && role === 'lead' && m !== 'LB') x = xPick(m, '*', ctx, avoid);
+      if (!x && role === 'lead' && m !== 'LB') { const rg = xRegion(m), r0 = rng(hashS(ctx.seed + '|L' + i)); for (const mm of shuffleS(rg === '*' ? [...REGION_M.U, ...REGION_M.L] : REGION_M[rg], r0)) { x = xPick(mm, '*', ctx, avoid); if (x) break; } }
+      if (!x) ctx.eq = eq0, ctx.stand = false;
+      if (!x && (role === 'lead' || m === 'LB')) x = xPick(m, pp || '*', ctx, avoid);
+      if (x && role === 'lead') leadM = x.m;
+      if (!x) { ctx.eq = eq0; ctx.stand = false; return; }
+    } else x = xPick(m, pp || '*', ctx, avoid);
+    if (!x) return;
     avoid.add(x.k); ctx.used.add(x.k); ctx.fams.add(famOf(x.n));
     const d = xDose(goal, x, i === 0 && x.fl.includes('c'), ctx);
     const ll = lastLift(x.n, x.k), top = +String(d.reps).split('–').pop().replace(/\D.*$/, '');
     const note = s === 'LB' ? '🛡️ Lower-back care' : ll && +String(ll.reps).replace(/\D.*$/, '') >= top && x.k.startsWith('gy') ? `⬆️ You hit ${ll.reps} last time — try ${+ll.w + 2.5} kg` : '';
-    items.push({ n: x.n, v: x.k, sets: d.sets, reps: d.reps, rest: d.rest, note, slot: s === 'LB' ? 'lowback' : '', alts: xAlts(x, ctx) });
+    items.push({ n: x.n, v: x.k, sets: d.sets, reps: d.reps, rest: d.rest, note, slot: s === 'LB' ? 'lowback' : '', alts: xAlts(x, ctx), grp });
+    ctx.eq = eq0; ctx.stand = false;
   });
   /* groups: supersets (pairs) or circuits */
-  const regroup = () => { const groups = []; let i = 0; if (ss && goal === 'build' && items.length) { groups.push([0]); i = 1; } const gs = !ss ? 1 : goal === 'lose' ? (items.length >= 10 ? 4 : 3) : 2; while (i < items.length) { groups.push(Array.from({ length: Math.min(gs, items.length - i) }, (_, j) => i + j)); i += gs; } return groups; };
+  const regroup = () => { if (gymSS) { const gm = new Map(); items.forEach((it, j) => { if (!gm.has(it.grp)) gm.set(it.grp, []); gm.get(it.grp).push(j); }); return [...gm.values()]; } const groups = []; let i = 0; if (ss && goal === 'build' && items.length) { groups.push([0]); i = 1; } const gs = !ss ? 1 : goal === 'lose' ? (items.length >= 10 ? 4 : 3) : 2; while (i < items.length) { groups.push(Array.from({ length: Math.min(gs, items.length - i) }, (_, j) => i + j)); i += gs; } return groups; };
   const r = rng(hashS(tk + ctx.seed + di));
   const s = { title: XT_TITLE[tk], tag: XT_TAG[tk], custom: true, items, groups: regroup(), innerRest: goal === 'lose' && ss ? 15 : 0, groupRest: goal === 'build' ? 75 : goal === 'lose' ? 60 : 60 };
   const gym = ctx.place === 'gym', cardioM = () => shuffleS(XC.filter(x => x.kind === 'cardio' && !/relaxed|slow/i.test(x.n)), r)[0];
   const gx = gym ? [p.gymx || 'none'].flat() : [];
-  s.warm = xFill('mobility', RX_WARM, mins <= 15 ? 2 : gym ? 3 : 4, r, ctx.back).map(timedEx);
-  if (gym && mins > 15) { const c = cardioM(); if (c) s.warm.unshift({ ...timedEx(c), secs: 300 }); }
+  const zone = xZone(items);
+  s.warm = xWarm(zone, mins <= 15 ? (zone === 'F' ? 3 : 2) : zone === 'F' ? 5 : 4, r, ctx.back).map(timedEx);
+  if (gym && mins > 15) { const c = xWarmCardio(zone, r, ctx.back); if (c) s.warm.unshift({ ...timedEx(c), secs: 300 }); }
   s.cool = xFill('mobility', RX_COOL, mins <= 15 ? 2 : gym ? (gx.includes('stretch') ? 10 : 6) : 3, r, ctx.back).map(timedEx);
 
   /* keep the session inside the chosen time */
-  for (let g = 0; g < 30 && items.length > 3 && sessionMins(s) > mins * 1.05; g++) { let j = items.length - 1; while (j > 0 && items[j].slot === 'lowback') j--; items.splice(j, 1); s.groups = regroup(); }
+  for (let g = 0; g < 30 && items.length > 3 && sessionMins(s) > mins * 1.05; g++) {
+    if (gymSS) { const lbN = items.filter(it => it.slot === 'lowback').length, gs0 = [...new Set(items.map(it => it.grp))].reverse().filter(q => q !== 0); let gr = gs0.find(q => !items.some(it => it.grp === q && it.slot === 'lowback')); if (gr == null) gr = gs0.find(q => lbN - items.filter(it => it.grp === q && it.slot === 'lowback').length >= nLB); if (gr == null) break; for (let j = items.length - 1; j >= 0; j--) if (items[j].grp === gr) items.splice(j, 1); }
+    else { let j = items.length - 1; while (j > 0 && items[j].slot === 'lowback') j--; items.splice(j, 1); }
+    s.groups = regroup();
+  }
+  if (xZone(items) !== zone) { const cw = s.warm.length && s.warm[0].secs === 300 ? [s.warm[0]] : []; s.warm = [...cw, ...xWarm(xZone(items), s.warm.length - cw.length, r, ctx.back).map(timedEx)]; }
   for (let g = 0; g < 40 && sessionMins(s) < mins * 0.92; g++) { const it = items.filter(x => !HOLD.test(x.n)).sort((x, y) => x.sets - y.sets)[0]; if (!it || it.sets >= 5) break; it.sets++; }
   /* gym days close with what you chose: treadmill, cardio HIIT, stretching, bodyweight or nothing */
   const close = gym ? gx[0] : 'none';
@@ -3927,6 +3984,7 @@ const CWQ = [
   { k: 'gap', q: 'How long since you trained regularly?', hint: 'A safe start, then RESET speeds up.', o: [['now', 'I train now'], ['1-6', '1–6 months'], ['6+', 'More than 6 months']] },
   { k: 'split', q: 'How do you want to split it?', split: 1 },
   { k: 'ss', q: 'Supersets & circuits?', hint: 'Two or more exercises back to back — about 30 % more work in the same time.', o: [['1', '✅ Yes · recommended'], ['0', 'No · classic sets']] },
+  { k: 'ssx', q: '🔗 How do you want your supersets at the gym?', hint: 'First exercise always on a machine, the second right next to it. Machine + Machine: same zone · Dumbbells: bring them to the machine · Bodyweight: standing, no mat.', when: a => a.place !== 'home' && a.ss === '1', o: [['mm', 'Machine + Machine'], ['md', 'Machine + Dumbbells'], ['mb', 'Machine + Bodyweight']] },
   { k: 'm0', q: '⏱️ How long should your workouts be at the START?', hint: 'Choose what you can do today. Haven’t trained in a while? Start short — 15 or 30 min.', o: MINS.map(m => [String(m), m + ' min']) },
   { k: 'm1', q: a => `🎯 Your GOAL: how long do you want your workouts to be in the end?`, hint: a => `You start at ${a.m0} min. Pick where you want to get to — or the same ${a.m0} min to keep it constant.`, o: MINS.map(m => [String(m), m + ' min']) },
   { k: 'ramp', q: a => `📈 How fast do you want to go from ${a.m0} to ${a.m1} min?`, hint: 'RESET builds up the fastest healthy way — never more than +15 min every 2 weeks.', when: a => a.m0 && a.m1 && a.m0 !== a.m1, o: [['1', '1 week'], ['2', '2 weeks'], ['4', '4 weeks'], ['8', '8 weeks'], ['12', '12 weeks'], ['26', '6 months'], ['52', '1 year']] },
@@ -3937,7 +3995,7 @@ const CWQ = [
 ];
 const cwFlow = a => CWQ.filter(x => !x.when || x.when(a));
 const cwWeekParts = a => { const w = a.week || {}, days = [], dayPlace = {}, other = {}; Object.entries(w).forEach(([d, v]) => { if (v === 'gym' || v === 'home') { days.push(+d); dayPlace[d] = v; } else if (v && v !== 'rest') other[d] = v; }); return { days, dayPlace, other }; };
-const cwPlan = a => ({ kind: 'custom', place: a.place, equip: a.place === 'gym' ? [] : (a.equip || []), gymx: a.place === 'home' ? 'none' : (a.gymx || 'none'), goal: a.goal, gap: a.gap, ...cwWeekParts(a), split: a.split || 'auto', ss: a.ss !== '0', m0: +a.m0, m1: +a.m1, ramp: a.m0 === a.m1 ? 0 : +a.ramp, back: a.back === '1', focus: a.focus || [], len: +a.len, start: a.start === 'monday' ? addD(mondayOf(TODAY()), 7) : TODAY() });
+const cwPlan = a => ({ kind: 'custom', place: a.place, equip: a.place === 'gym' ? [] : (a.equip || []), gymx: a.place === 'home' ? 'none' : (a.gymx || 'none'), goal: a.goal, gap: a.gap, ...cwWeekParts(a), split: a.split || 'auto', ss: a.ss !== '0', ssx: a.place !== 'home' && a.ss !== '0' ? (a.ssx || 'md') : undefined, m0: +a.m0, m1: +a.m1, ramp: a.m0 === a.m1 ? 0 : +a.ramp, back: a.back === '1', focus: a.focus || [], len: +a.len, start: a.start === 'monday' ? addD(mondayOf(TODAY()), 7) : TODAY() });
 function cwHTML() {
   const c = ui.cw, a = c.a, fl = cwFlow(a), i = Math.min(c.i, fl.length), done = i >= fl.length;
   const head = `<section class="card tint-accent"><div class="row"><span class="eyebrow">🛠️ Build my routine</span><span class="spacer"></span><span class="small muted">${Math.min(i + 1, fl.length)} / ${fl.length}</span></div>${pbar(i / fl.length)}</section>`;
@@ -4232,6 +4290,20 @@ HOME_RENDER.program = () => {
   let h = _homeProgram();
   if (o && !o.rest && !o.session?.rec && !sessionDone(TODAY())) h = h.replace('<button class="playc"', '<button class="iconbtn" data-a="postponeToday" aria-label="Move to tomorrow" title="Move to tomorrow" style="font-size:18px">⏭</button><button class="playc"');
   return h;
+};
+
+/* ---------- v18: gym superset style (Machine + Machine / Dumbbells / Bodyweight) ---------- */
+Object.assign(A, {
+  setSsx(el) { const p = curPlan(); if (!p || !SSX_NAME[el.dataset.v]) return; p.ssx = el.dataset.v; _xWk.clear(); commit(); toast('Supersets: ' + SSX_NAME[p.ssx] + ' ✓'); },
+});
+const _planScreenV17 = planScreen;
+planScreen = function () {
+  const out = _planScreenV17(), p = curPlan();
+  if (!p || ui.wzOpen || ui.cw || p.kind !== 'custom' || p.place === 'home' || p.ss === false) return out;
+  const cur = SSX_NAME[p.ssx] ? p.ssx : 'md';
+  const card = `<section class="card" style="padding:12px 16px"><div class="eyebrow">🔗 Gym supersets</div><div class="small muted" style="margin:4px 0 8px">First exercise on a machine, the second right next to it.</div><div class="chips">${Object.entries(SSX_NAME).map(([k, n]) => `<button class="chip${k === cur ? ' on' : ''}" data-a="setSsx" data-v="${k}">${n}</button>`).join('')}</div></section>`;
+  const i = out.indexOf('data-a="planStart"'), j = i < 0 ? -1 : out.indexOf('</section>', i);
+  return j < 0 ? card + out : out.slice(0, j + 10) + card + out.slice(j + 10);
 };
 
 /* ---------- day rollover: refresh when the date changes ---------- */
